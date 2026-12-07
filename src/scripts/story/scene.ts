@@ -96,8 +96,18 @@ export interface SceneApi {
   readonly canvas: HTMLCanvasElement;
 }
 
-export function createScene(canvas: HTMLCanvasElement, opts: { dpr?: number; region?: Region; preserve?: boolean } = {}): SceneApi {
-  const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!opts.preserve });
+export function createScene(
+  canvas: HTMLCanvasElement,
+  opts: {
+    dpr?: number;
+    region?: Region | ((vw: number, vh: number) => Region);
+    /** Draw only the top N CSS px of the canvas; the rest stays transparent (needs alpha). */
+    clip?: () => number;
+    alpha?: boolean;
+    preserve?: boolean;
+  } = {},
+): SceneApi {
+  const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: !!opts.alpha, powerPreference: 'high-performance', preserveDrawingBuffer: !!opts.preserve });
   renderer.outputColorSpace = LinearSRGBColorSpace;
   renderer.setClearColor(new Color(PAPER), 1);
   renderer.setPixelRatio(Math.min(opts.dpr ?? window.devicePixelRatio, 2));
@@ -268,8 +278,9 @@ export function createScene(canvas: HTMLCanvasElement, opts: { dpr?: number; reg
     camera.lookAt(k.t[0], k.t[1], k.t[2]);
     const aspect = vw / vh;
     const wide = vw >= 1100;
-    // free region for the model, in NDC: desktop = right of the text column; mobile = above the text cards
-    const R = opts.region ?? (wide ? { fx: 0.6, cx: 0.38, fy: 0.8, cy: -0.04 } : { fx: 0.94, cx: 0, fy: 0.4, cy: 0.33 });
+    // free region for the model, in NDC: desktop = right of the text column; mobile = the top panel, under the HUD
+    const R = typeof opts.region === 'function' ? opts.region(vw, vh)
+      : opts.region ?? (wide ? { fx: 0.6, cx: 0.38, fy: 0.8, cy: -0.04 } : { fx: 0.94, cx: 0, fy: 0.62, cy: -0.18 });
     const { fx, cx, fy, cy } = R;
     const H = Math.max(k.r / fy, k.r / (aspect * fx));
     camera.left = -H * aspect * (1 + cx); camera.right = H * aspect * (1 - cx);
@@ -296,14 +307,21 @@ export function createScene(canvas: HTMLCanvasElement, opts: { dpr?: number; reg
   }
 
   function resize() {
-    const r = canvas.parentElement!.getBoundingClientRect();
+    const r = canvas.getBoundingClientRect();
     vw = Math.max(1, Math.round(r.width)); vh = Math.max(1, Math.round(r.height));
     renderer.setSize(vw, vh, false);
-    for (const { mat } of lineMats) { mat.resolution.set(vw, vh); mat.linewidth = vw < 700 ? 0.85 : 1.1; }
+    for (const { mat } of lineMats) { mat.resolution.set(vw, vh); mat.linewidth = vw < 700 ? 1.05 : 1.1; }
     frame(key(camProgress));
   }
 
-  function render() { renderer.render(scene, camera); }
+  function render() {
+    const ch = opts.clip?.() ?? 0;
+    if (ch > 0 && ch < vh) {
+      renderer.setScissorTest(true);
+      renderer.setScissor(0, vh - ch, vw, ch);
+    } else renderer.setScissorTest(false);
+    renderer.render(scene, camera);
+  }
 
   function project(p: [number, number, number]) {
     tmp.set(p[0], p[1], p[2]).project(camera);

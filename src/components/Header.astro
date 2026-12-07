@@ -27,15 +27,32 @@ import { NAV } from '../lib/site';
     </a>
     <details class="tb__menu">
       <summary><span class="sr-only">Menu</span><span class="tb__burger" aria-hidden="true"></span></summary>
-      <nav aria-label="Mobile">
+      <nav aria-label="Mobile" data-lenis-prevent>
         <ul role="list">
           {NAV.map((n, i) => <li><a href={n.href}><span class="label">{String(i + 1).padStart(2, '0')}</span>{n.label}</a></li>)}
-          <li><a href="#bid"><span class="label">→</span>Request a bid</a></li>
         </ul>
+        <div class="tb__menu-foot">
+          <a class="btn btn--primary" href="#bid">
+            Request a bid
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 8h13M9.5 3.5 14 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" /></svg>
+          </a>
+          <p class="label">Concrete foundations + wood framing · Los Angeles County</p>
+        </div>
       </nav>
     </details>
   </div>
 </header>
+
+<script>
+  // The menu is a plain <details>; close it after a link is chosen and on Escape.
+  const menu = document.querySelector<HTMLDetailsElement>('.tb__menu');
+  if (menu) {
+    menu.addEventListener('click', (e) => { if ((e.target as Element).closest('a')) menu.open = false; });
+    addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary')?.focus(); }
+    });
+  }
+</script>
 
 <style>
   .tb {
@@ -90,17 +107,24 @@ import { NAV } from '../lib/site';
   .tb__menu[open] .tb__burger { background: transparent; }
   .tb__menu[open] .tb__burger::before { transform: translateY(6px) rotate(45deg); }
   .tb__menu[open] .tb__burger::after { transform: translateY(-6px) rotate(-45deg); }
+  /* Open menu = a full sheet under the title block, so the page never shows through below it. */
   .tb__menu nav {
     position: absolute; left: 0; right: 0; top: 100%;
-    background: var(--paper); border-bottom: 1px solid var(--ink);
-    padding: 8px var(--margin) 20px;
+    height: calc(100vh - var(--header-h)); height: calc(100dvh - var(--header-h));
+    overflow-y: auto; overscroll-behavior: contain;
+    display: flex; flex-direction: column;
+    background: var(--paper);
+    padding: 8px var(--margin) calc(24px + env(safe-area-inset-bottom));
   }
   .tb__menu ul { margin: 0; }
   .tb__menu li a {
-    display: flex; align-items: baseline; gap: 16px; padding: 14px 0;
+    display: flex; align-items: baseline; gap: 14px; padding: 14px 0;
     border-bottom: 1px solid var(--rule); text-decoration: none;
     font-family: var(--font-display); font-stretch: 120%; font-weight: 600; font-size: 1.5rem;
   }
+  .tb__menu li .label { min-width: 2.2em; }
+  .tb__menu-foot { margin-top: auto; padding-top: 28px; display: grid; gap: 14px; }
+  :global(html:has(.tb__menu[open])) { overflow: hidden; }
 
   @media (min-width: 720px) {
     .tb__sheet { display: flex; }

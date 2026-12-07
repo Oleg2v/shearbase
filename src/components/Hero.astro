@@ -75,7 +75,7 @@ const ftin = (i: number) => {
 
   .ruler {
     position: relative; z-index: 1; height: 26px; margin-inline: var(--margin);
-    border-bottom: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule); overflow: clip;
     display: none;
   }
   .ruler__t {
@@ -88,6 +88,11 @@ const ftin = (i: number) => {
     font-family: var(--font-mono); font-size: 10px; letter-spacing: .04em; color: var(--ink-3);
   }
   .ruler__t:nth-child(13) .ruler__n { display: none; }
+  /* one tick per stud bay boundary: 9 on the 8-bay tablet grid, 13 on the 12-bay desktop grid */
+  @media (max-width: 1099.98px) {
+    .ruler__t:nth-child(n + 10) { display: none; }
+    .ruler__t:nth-child(9) .ruler__n { display: none; }
+  }
   .ruler__oc {
     position: absolute; right: 0; bottom: 12px;
     font-family: var(--font-mono); font-size: 10px; letter-spacing: .06em; color: var(--accent-ink); text-transform: uppercase;

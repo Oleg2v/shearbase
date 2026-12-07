@@ -69,6 +69,7 @@ const POSTER_W = 1200, POSTER_H = 900;
 
   <div class="story__body">
     <div class="story__stage" aria-hidden="true">
+      <div class="story__panel"></div>
       <img class="story__poster" src="/story/stage-0.webp" width={POSTER_W} height={POSTER_H} alt="" loading="lazy" decoding="async" />
       <canvas class="story__canvas"></canvas>
       <div class="story__callouts"></div>
@@ -196,6 +197,7 @@ const POSTER_W = 1200, POSTER_H = 900;
   :global(html[data-story='3d']) .story--fail .step__fig { display: block; }
   :global(html[data-story='3d']) .story--fail .step { display: block; }
 
+  .story__panel { display: none; }
   .story__poster, .story__canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
   .story__poster { object-fit: cover; object-position: 50% 20%; opacity: .9; }
   .story__canvas { opacity: 0; transition: opacity .8s var(--ease); }
@@ -231,6 +233,28 @@ const POSTER_W = 1200, POSTER_H = 900;
     position: absolute; left: 0; top: 0; white-space: nowrap;
     font-family: var(--font-mono); font-size: 11px; letter-spacing: .04em; text-transform: uppercase;
     background: var(--paper); border: 1px solid var(--ink); padding: 3px 7px;
+  }
+
+  /* ——— 3D, phones and tablets: the model gets a fixed panel at the top; cards read on plain paper below it
+     and slide under the panel, so text never sits on top of the drawing. ——— */
+  @media (max-width: 1099.98px) {
+    :global(html[data-story='3d']) .story__body { --panel: 54vh; --panel: 54svh; }
+    :global(html[data-story='3d']) .story__stage {
+      z-index: 2; pointer-events: none; background: transparent; border-top: 0;
+    }
+    :global(html[data-story='3d']) .story__panel {
+      display: block; position: absolute; inset: 0 0 auto; height: var(--panel);
+      background: var(--paper); border-bottom: 1px solid var(--ink);
+    }
+    :global(html[data-story='3d']) .story__poster {
+      top: calc(var(--header-h) + 64px); height: calc(var(--panel) - var(--header-h) - 72px); object-fit: contain;
+    }
+    :global(html[data-story='3d']) .story__callouts { bottom: auto; height: var(--panel); overflow: hidden; }
+    :global(html[data-story='3d']) .story__steps { padding-top: var(--panel); }
+    :global(html[data-story='3d']) .step { min-height: calc(100vh - var(--panel)); min-height: calc(100svh - var(--panel)); align-items: flex-start; }
+    :global(html[data-story='3d']) .step__card { background: none; padding: 20px 0 32px; }
+    :global(html[data-story='3d']) .step--final { position: relative; z-index: 3; align-items: flex-start; }
+    :global(html[data-story='3d']) .final { background: var(--paper); border-top: 1px solid var(--ink); padding: 24px 0 40px; }
   }
 
   @media (min-width: 720px) {

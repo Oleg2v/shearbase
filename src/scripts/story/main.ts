@@ -28,9 +28,26 @@ export function start(root: HTMLElement) {
   if (/[?&]poster\b/.test(location.search)) posterHook();
   const canvas = root.querySelector<HTMLCanvasElement>('.story__canvas')!;
   const steps = root.querySelector<HTMLElement>('.story__steps')!;
+  const hud = root.querySelector<HTMLElement>('.story__hud')!;
+  const panel = root.querySelector<HTMLElement>('.story__panel')!;
+  // Phones/tablets: the model lives in a top panel below the HUD. The canvas still covers the whole sticky
+  // stage (a canvas shorter than its sticky parent gets clipped by Chromium once the stage scrolls away);
+  // it draws only inside the panel and stays transparent over the cards. Measured on resize.
+  let hudBottom = 0, panelH = 0;
+  const measurePanel = () => {
+    const top = canvas.getBoundingClientRect().top;
+    hudBottom = hud.getBoundingClientRect().bottom - top;
+    panelH = panel.offsetHeight ? panel.clientHeight : 0;
+  };
+  const region = (_vw: number, vh: number): Region => {
+    if (!panelH) return { fx: 0.6, cx: 0.38, fy: 0.8, cy: -0.04 };
+    const top = Math.min(hudBottom + 12, panelH * 0.5), free = panelH - top - 12;
+    return { fx: 0.94, cx: 0, fy: (free / vh) * 0.96, cy: 1 - (2 * (top + free / 2)) / vh };
+  };
   let api: SceneApi;
   try {
-    api = createScene(canvas);
+    measurePanel();
+    api = createScene(canvas, { region, clip: () => panelH, alpha: !!panelH });
     api.render();
   } catch {
     root.classList.add('story--fail');
@@ -55,15 +72,34 @@ export function start(root: HTMLElement) {
     try { history.replaceState(null, '', id); } catch { /* sandboxed viewers */ }
   });
 
-  // ——— scroll -> stage progress s in [0, 9]: step i centered in the viewport <=> s = i + 0.5 ———
+  // ——— scroll -> stage progress s in [0, 9], measured per step so the HUD always names the card being read.
+  // Desktop: the read line is the viewport center. Mobile: the bottom edge of the model panel, where a card
+  // settles before it slides under the panel. A card at the read line <=> its stage is ~80% built.
+  const items = Array.from(steps.children) as HTMLElement[];
+  let tops: number[] = [], hs: number[] = [];
+  let readY = 0, lead = 0.3;
+  const measure = () => {
+    const y0 = scrollY;
+    tops = items.map((el) => el.getBoundingClientRect().top + y0);
+    hs = items.map((el) => Math.max(el.offsetHeight, 1));
+    const wide = innerWidth >= 1100;
+    readY = wide ? innerHeight / 2 : panel.offsetHeight;
+    lead = wide ? 0.3 : 0.8;
+  };
+  const progressAt = () => {
+    const y = scrollY + readY;
+    let i = 0;
+    while (i < items.length - 1 && y >= tops[i + 1]) i++;
+    return Math.min(Math.max(i + (y - tops[i]) / hs[i] + lead, 0), 9);
+  };
   let target = 0;
   let shown = -1;
   ScrollTrigger.create({
     trigger: steps,
-    start: 'top center',
-    end: 'bottom center',
-    onUpdate: (self) => { target = Math.min(self.progress * 9 + 0.3, 9); },
-    onRefresh: (self) => { target = Math.min(self.progress * 9 + 0.3, 9); },
+    start: 'top bottom',
+    end: 'bottom top',
+    onUpdate: () => { target = progressAt(); },
+    onRefresh: () => { measure(); target = progressAt(); },
   });
 
   // ——— callouts ———
@@ -95,8 +131,8 @@ export function start(root: HTMLElement) {
   let visible = true;
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { rootMargin: '10% 0px' }).observe(root.querySelector('.story__body')!);
 
-  const ro = new ResizeObserver(() => { api.resize(); shown = -1; });
-  ro.observe(canvas.parentElement!);
+  const ro = new ResizeObserver(() => { measurePanel(); api.resize(); shown = -1; });
+  ro.observe(canvas);
 
   let first = true;
   gsap.ticker.add((_t, dt) => {
@@ -133,13 +169,22 @@ export function start(root: HTMLElement) {
       }
       if (on !== c.on) { c.on = on; c.el.classList.toggle('on', on); }
     }
+    type L = (typeof live)[number];
+    const overlapX = (a: L, b: L) => b.bx < a.bx + a.c.w + 8 && a.bx < b.bx + b.c.w + 8;
     live.sort((a, b) => a.by - b.by);
     for (let i = 1; i < live.length; i++) {
       for (let j = 0; j < i; j++) {
         const a = live[j], b = live[i];
-        const overlapX = b.bx < a.bx + a.c.w + 8 && a.bx < b.bx + b.c.w + 8;
-        if (overlapX && b.by < a.by + 30) b.by = a.by + 30;
+        if (overlapX(a, b) && b.by < a.by + 30) b.by = a.by + 30;
       }
+    }
+    // A label pushed down onto a dot (its own or another's) is lifted above it instead.
+    const BOX = 24;
+    for (const b of live) {
+      const d = live.find((d) => d.x > b.bx - 8 && d.x < b.bx + b.c.w + 8 && d.y > b.by - 8 && d.y < b.by + BOX + 8);
+      if (!d) continue;
+      b.by = Math.min(b.by, d.y - BOX - 12);
+      for (const a of live) if (a !== b && overlapX(a, b) && Math.abs(a.by - b.by) < 30) b.by = a.by - 30;
     }
     for (const l of live) {
       const tx = l.bx - l.x, ty = l.by - l.y;
