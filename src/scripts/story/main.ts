@@ -52,7 +52,7 @@ export function start(root: HTMLElement) {
     if (!el) return;
     e.preventDefault();
     lenis.scrollTo(el, { offset: -70 });
-    history.replaceState(null, '', id);
+    try { history.replaceState(null, '', id); } catch { /* sandboxed viewers */ }
   });
 
   // ——— scroll -> stage progress s in [0, 9]: step i centered in the viewport <=> s = i + 0.5 ———
