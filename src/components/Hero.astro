@@ -1,0 +1,142 @@
+---
+import HeroDrawing from './HeroDrawing.astro';
+import Ph from './Ph.astro';
+import { FACTS } from '../lib/site';
+const ticks = Array.from({ length: 13 }, (_, i) => i);
+const ftin = (i: number) => {
+  const inches = i * 16;
+  return `${Math.floor(inches / 12)}'-${inches % 12}"`;
+};
+---
+<section class="hero" aria-labelledby="hero-h">
+  <div class="ruler" aria-hidden="true">
+    {ticks.map((i) => (
+      <span class="ruler__t" style={`--i:${i}`}><span class="ruler__n">{ftin(i)}</span></span>
+    ))}
+    <span class="ruler__oc">16" o.c.</span>
+  </div>
+
+  <div class="hero__grid wrap">
+    <div class="hero__copy">
+      <h1 id="hero-h" class="hero__h1">
+        <span class="hero__kicker label label--ink">Foundation &amp; framing subcontractor · Los&nbsp;Angeles County</span>
+        <span class="hero__title display">Foundation to&nbsp;frame. One&nbsp;crew, one&nbsp;contract.</span>
+      </h1>
+      <p class="lede hero__lede">
+        Concrete foundations and wood framing for general contractors and developers. One subcontractor carries the
+        structure from layout and rebar to roof sheathing: one schedule, one point of contact, no handoff between trades.
+      </p>
+      <div class="hero__cta">
+        <a class="btn btn--primary" href="#bid">
+          Send plans for a bid
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 8h13M9.5 3.5 14 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" /></svg>
+        </a>
+        <a class="btn btn--ghost" href="#prequal">
+          Download prequal package
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v12M3.5 8.5 8 13l4.5-4.5M2 15h12" fill="none" stroke="currentColor" stroke-width="1.6" /></svg>
+        </a>
+      </div>
+    </div>
+    <figure class="hero__fig">
+      <HeroDrawing />
+      <figcaption class="label">
+        <span>Fig. 1 — One contract, exploded</span>
+        <span>Axonometric · NTS</span>
+      </figcaption>
+    </figure>
+  </div>
+
+  <dl class="facts wrap" aria-label="Company facts">
+    <div class="facts__c">
+      <dt class="label">CSLB license</dt>
+      <dd><Ph v={FACTS.license} /></dd>
+    </div>
+    <div class="facts__c">
+      <dt class="label">General liability</dt>
+      <dd><Ph v={FACTS.glLimits} /></dd>
+    </div>
+    <div class="facts__c">
+      <dt class="label">Bid turnaround</dt>
+      <dd><Ph v={FACTS.bidTurnaround} /></dd>
+    </div>
+    <div class="facts__c">
+      <dt class="label">Service area</dt>
+      <dd>{FACTS.serviceArea}</dd>
+    </div>
+  </dl>
+</section>
+
+<style>
+  .hero { position: relative; }
+
+  .ruler {
+    position: relative; z-index: 1; height: 26px; margin-inline: var(--margin);
+    border-bottom: 1px solid var(--rule);
+    display: none;
+  }
+  .ruler__t {
+    position: absolute; bottom: 0; left: calc(var(--i) * 100% / var(--cols));
+    height: 8px; border-left: 1px solid var(--ink);
+  }
+  .ruler__t:nth-child(3n + 1) { height: 12px; }
+  .ruler__n {
+    position: absolute; bottom: 12px; left: 4px; white-space: nowrap;
+    font-family: var(--font-mono); font-size: 10px; letter-spacing: .04em; color: var(--ink-3);
+  }
+  .ruler__t:nth-child(13) .ruler__n { display: none; }
+  .ruler__oc {
+    position: absolute; right: 0; bottom: 12px;
+    font-family: var(--font-mono); font-size: 10px; letter-spacing: .06em; color: var(--accent-ink); text-transform: uppercase;
+  }
+
+  .hero__grid {
+    display: grid; grid-template-columns: 1fr; gap: 44px;
+    padding-block: 28px 36px;
+  }
+  .hero__h1 { display: block; font-weight: inherit; }
+  .hero__kicker { display: block; margin-bottom: 18px; max-width: 30ch; }
+  .hero__title {
+    display: block;
+    font-size: clamp(2.75rem, 0.9rem + 6vw, 6.4rem);
+    max-width: 9.6em;
+  }
+  .hero__lede { margin-top: 24px; }
+  .hero__cta { display: grid; gap: 10px; margin-top: 28px; }
+  .hero__fig { margin: 0; }
+  .hero__fig figcaption {
+    display: flex; justify-content: space-between; gap: 12px;
+    border-top: 1px solid var(--ink); padding-top: 8px; margin-top: 12px;
+  }
+
+  .facts {
+    display: grid; grid-template-columns: repeat(2, 1fr);
+    border-top: 1px solid var(--ink); border-bottom: 1px solid var(--ink);
+    margin-inline: var(--margin); padding-inline: 0;
+  }
+  .facts__c { padding: 14px 14px 16px 0; display: grid; gap: 8px; align-content: start; }
+  .facts__c:nth-child(2n) { padding-left: 14px; border-left: 1px solid var(--rule); }
+  .facts__c:nth-child(n + 3) { border-top: 1px solid var(--rule); }
+  .facts dd { font-family: var(--font-display); font-stretch: 112%; font-weight: 600; font-size: 1.0625rem; line-height: 1.25; }
+
+  @media (min-width: 720px) {
+    .ruler { display: block; }
+    .hero__cta { display: flex; flex-wrap: wrap; gap: 12px; }
+    .hero__kicker { max-width: none; }
+  }
+  @media (min-width: 1100px) {
+    .hero__grid {
+      grid-template-columns: repeat(12, 1fr);
+      column-gap: 0;
+      padding-block: 40px 40px;
+      align-items: start;
+      min-height: calc(100svh - var(--header-h) - 26px - 96px);
+    }
+    .hero__copy { grid-column: 1 / span 7; padding-right: 24px; align-self: stretch; display: flex; flex-direction: column; }
+    .hero__lede { margin-top: auto; padding-top: 32px; }
+    .hero__fig { grid-column: 8 / span 5; align-self: end; }
+    .facts { grid-template-columns: repeat(4, 1fr); }
+    .facts__c, .facts__c:nth-child(2n) { padding: 16px 20px 18px; border-left: 1px solid var(--rule); border-top: 0; }
+    .facts__c:first-child { border-left: 0; padding-left: 0; }
+    .facts dd { font-size: 1.25rem; }
+  }
+</style>

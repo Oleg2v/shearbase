@@ -1,0 +1,7 @@
+---
+// Renders a business fact, or a visible dashed placeholder when Shearbase has not supplied it yet.
+import { isPlaceholder } from '../lib/site';
+interface Props { v: unknown }
+const { v } = Astro.props;
+---
+{isPlaceholder(v) ? <span class="ph" title="Pending: to be supplied by Shearbase">[{v.ph}]</span> : <span>{String(v)}</span>}

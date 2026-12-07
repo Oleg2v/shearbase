@@ -1,0 +1,118 @@
+---
+import Mark from './Mark.astro';
+import { NAV } from '../lib/site';
+---
+<header class="tb" id="top">
+  <div class="tb__row">
+    <a class="tb__brand" href="/" aria-label="Shearbase — home">
+      <Mark size={26} />
+      <span class="tb__word">Shearbase</span>
+    </a>
+    <div class="tb__cell tb__sheet" aria-hidden="true">
+      <span class="label">Sheet</span>
+      <span class="label label--ink">SB-00 · Cover</span>
+    </div>
+    <div class="tb__cell tb__scope" aria-hidden="true">
+      <span class="label">Scope</span>
+      <span class="label label--ink">Foundations + Framing</span>
+    </div>
+    <nav class="tb__nav" aria-label="Primary">
+      <ul role="list">
+        {NAV.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+      </ul>
+    </nav>
+    <a class="tb__cta" href="#bid">
+      <span>Request a bid</span>
+      <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 7h11M8 3l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" /></svg>
+    </a>
+    <details class="tb__menu">
+      <summary><span class="sr-only">Menu</span><span class="tb__burger" aria-hidden="true"></span></summary>
+      <nav aria-label="Mobile">
+        <ul role="list">
+          {NAV.map((n, i) => <li><a href={n.href}><span class="label">{String(i + 1).padStart(2, '0')}</span>{n.label}</a></li>)}
+          <li><a href="#bid"><span class="label">→</span>Request a bid</a></li>
+        </ul>
+      </nav>
+    </details>
+  </div>
+</header>
+
+<style>
+  .tb {
+    position: sticky; top: 0; z-index: 50;
+    background: var(--paper);
+    border-bottom: 1px solid var(--ink);
+  }
+  .tb__row {
+    height: var(--header-h);
+    display: flex; align-items: stretch;
+    padding-left: var(--margin);
+  }
+  .tb__brand {
+    display: flex; align-items: center; gap: 10px;
+    text-decoration: none; padding-right: 20px;
+  }
+  .tb__word {
+    font-family: var(--font-display);
+    font-weight: 680; font-stretch: 125%;
+    font-size: 1.125rem; letter-spacing: 0.01em; text-transform: uppercase;
+  }
+  .tb__cell { display: none; flex-direction: column; justify-content: center; gap: 2px; padding: 0 18px; border-left: 1px solid var(--rule); }
+  .tb__nav { display: none; margin-left: auto; }
+  .tb__nav ul { display: flex; height: 100%; margin: 0; }
+  .tb__nav a {
+    display: flex; align-items: center; height: 100%; padding: 0 14px;
+    font-size: 0.9375rem; font-weight: 500; text-decoration: none; border-left: 1px solid var(--rule);
+    transition: background-color .2s var(--ease);
+  }
+  .tb__nav a:hover { background: var(--paper-2); }
+  .tb__cta {
+    display: none; align-items: center; gap: 14px; padding: 0 22px;
+    background: var(--ink); color: var(--paper); text-decoration: none;
+    font-weight: 600; font-stretch: 112%; font-size: 0.9375rem;
+    transition: background-color .25s var(--ease), color .25s var(--ease);
+  }
+  .tb__cta:hover { background: var(--accent); color: var(--ink); }
+
+  .tb__menu { margin-left: auto; position: static; }
+  .tb__menu summary {
+    list-style: none; cursor: pointer; width: var(--header-h); height: 100%;
+    display: grid; place-items: center; border-left: 1px solid var(--ink);
+  }
+  .tb__menu summary::-webkit-details-marker { display: none; }
+  .tb__burger, .tb__burger::before, .tb__burger::after {
+    display: block; width: 20px; height: 2px; background: var(--ink); position: relative;
+    transition: transform .3s var(--ease), background-color .2s;
+  }
+  .tb__burger::before, .tb__burger::after { content: ""; position: absolute; left: 0; }
+  .tb__burger::before { top: -6px; }
+  .tb__burger::after { top: 6px; }
+  .tb__menu[open] .tb__burger { background: transparent; }
+  .tb__menu[open] .tb__burger::before { transform: translateY(6px) rotate(45deg); }
+  .tb__menu[open] .tb__burger::after { transform: translateY(-6px) rotate(-45deg); }
+  .tb__menu nav {
+    position: absolute; left: 0; right: 0; top: 100%;
+    background: var(--paper); border-bottom: 1px solid var(--ink);
+    padding: 8px var(--margin) 20px;
+  }
+  .tb__menu ul { margin: 0; }
+  .tb__menu li a {
+    display: flex; align-items: baseline; gap: 16px; padding: 14px 0;
+    border-bottom: 1px solid var(--rule); text-decoration: none;
+    font-family: var(--font-display); font-stretch: 120%; font-weight: 600; font-size: 1.5rem;
+  }
+
+  @media (min-width: 720px) {
+    .tb__sheet { display: flex; }
+  }
+  @media (min-width: 1100px) {
+    .tb__scope { display: flex; }
+    .tb__nav { display: block; }
+    .tb__cta { display: flex; }
+    .tb__menu { display: none; }
+    .tb__brand { min-width: calc(var(--bay) * 2); }
+  }
+  @media (min-width: 1100px) and (max-width: 1279px) {
+    .tb__scope { display: none; }
+  }
+</style>

@@ -1,0 +1,28 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Hero from '../components/Hero.astro';
+import Story from '../components/Story.astro';
+import Footer from '../components/Footer.astro';
+import { SITE } from '../lib/site';
+import { graph, organization, website, service } from '../lib/schema';
+
+const title = 'Foundation & Framing Contractor in Los Angeles | Shearbase';
+const description =
+  'Concrete foundations and wood framing for GCs and developers in Los Angeles County. One subcontractor from layout to roof sheathing. Send plans for a bid.';
+const jsonld = graph(
+  organization(),
+  website(),
+  service('Concrete foundations', 'Slab-on-grade and raised concrete foundations: layout, excavation, forms, reinforcing steel, embeds and anchor bolts, and the pour.'),
+  service('Wood framing', 'Type V wood framing: sill plates, hold-downs, walls and shear walls, floor framing, rafters and roof sheathing.'),
+  service('Foundation and framing package', 'Foundation and framing under one subcontract, with one schedule and one point of contact.'),
+);
+---
+<Base title={title} description={description} jsonld={jsonld}>
+  <Header />
+  <main id="main">
+    <Hero />
+    <Story />
+  </main>
+  <Footer />
+</Base>

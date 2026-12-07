@@ -1,0 +1,20 @@
+---
+import Mark from './Mark.astro';
+import Ph from './Ph.astro';
+import { FACTS } from '../lib/site';
+const year = new Date().getFullYear();
+---
+<footer class="ft wrap">
+  <div class="ft__row">
+    <a class="ft__brand" href="/" aria-label="Shearbase — home"><Mark size={22} /><span>Shearbase</span></a>
+    <p class="label">Concrete foundations + wood framing · {FACTS.serviceArea}</p>
+    <p class="label">CSLB <Ph v={FACTS.license} /></p>
+    <p class="label">© {year} Shearbase</p>
+  </div>
+</footer>
+<style>
+  .ft { border-top: 1px solid var(--ink); margin-top: 0; }
+  .ft__row { display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: center; padding-block: 22px 28px; }
+  .ft__brand { display: flex; gap: 8px; align-items: center; text-decoration: none; font-family: var(--font-display); font-stretch: 125%; font-weight: 680; text-transform: uppercase; }
+  .ft__row .label:last-child { margin-left: auto; }
+</style>

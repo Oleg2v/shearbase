@@ -1,0 +1,272 @@
+---
+// Exploded axonometric of one contract: foundation, walls, floor, upper walls, roof.
+// Computed at build time from real framing dimensions (feet; studs at 16" o.c.).
+import { makeView, box, line, poly, render, bounds, project, type Prim, type V3 } from '../lib/axon';
+
+const v = makeView(36, 24, 10);
+const W = 32, D = 24;            // footprint, ft
+const OC = 16 / 12;              // stud spacing
+const T = 5.5 / 12;              // 2x6 wall thickness
+const G = 7.2;                   // explode gap
+const prims: Prim[] = [];
+
+// Layer base heights
+const L1 = 0;                    // slab top
+const L2 = L1 + G;               // first-floor walls (9 ft)
+const L3 = L2 + 9 + G;           // floor system (1 ft)
+const L4 = L3 + 1.06 + G;        // upper walls (8 ft)
+const L5 = L4 + 8 + G;           // roof, ridge 5 ft above plate
+
+type Opening = { a: number; b: number; sill: number; head: number };
+type Wall = { axis: 'x' | 'z'; at: number; from: number; to: number; inset: number; open: Opening[]; sheath?: [number, number][] };
+
+// ——— Layer 0: foundation ———
+prims.push(...box(v, [0, L1 - 1.4, 0], [W, L1, D], 'f-concrete', 0));
+const bolts: V3[] = [];
+const hds: V3[] = [];
+const along = (len: number, step: number) => {
+  const out: number[] = [];
+  for (let s = 1; s < len - 0.5; s += step) out.push(s);
+  out.push(len - 1);
+  return out;
+};
+for (const s of along(W, 4)) { bolts.push([s, 0, T / 2]); bolts.push([s, 0, D - T / 2]); }
+for (const s of along(D, 4).slice(1, -1)) { bolts.push([T / 2, 0, s]); bolts.push([W - T / 2, 0, s]); }
+for (const p of bolts) prims.push(line(v, [p[0], L1, p[2]], [p[0], L1 + 0.75, p[2]], 'l-bolt', 0, 0.01));
+for (const p of [[0.5, D - 0.5], [W - 0.5, D - 0.5], [W - 0.5, 0.5], [10.6, D - T / 2], [19.4, D - T / 2], [W - T / 2, 8], [W - T / 2, 16]] as [number, number][]) {
+  hds.push([p[0], 0, p[1]]);
+  prims.push(line(v, [p[0], L1, p[1]], [p[0], L1 + 1.6, p[1]], 'l-hd', 0, 0.02));
+}
+
+// ——— Wall framing helper ———
+function frame(base: number, height: number, walls: Wall[], layer: number) {
+  for (const w of walls) {
+    const P = (s: number, y: number): V3 => (w.axis === 'x' ? [s, base + y, w.at + w.inset] : [w.at + w.inset, base + y, s]);
+    const plate = (y0: number, y1: number) => {
+      const a = w.axis === 'x' ? [w.from, base + y0, w.at] : [w.at, base + y0, w.from];
+      const b = w.axis === 'x' ? [w.to, base + y1, w.at + T] : [w.at + T, base + y1, w.to];
+      prims.push(...box(v, a as V3, b as V3, 'f-plate', layer));
+    };
+    plate(0, 0.125);
+    plate(height - 0.25, height);
+    const studs: number[] = [];
+    for (let s = w.from + 0.07; s <= w.to - 0.05; s += OC) studs.push(s);
+    if (w.to - 0.07 - studs[studs.length - 1] > 0.2) studs.push(w.to - 0.07);
+    for (const s of studs) {
+      const o = w.open.find((q) => s > q.a - 0.05 && s < q.b + 0.05);
+      if (!o) prims.push(line(v, P(s, 0.125), P(s, height - 0.25), 'l-stud', layer));
+      else {
+        if (o.sill > 0) prims.push(line(v, P(s, 0.125), P(s, o.sill), 'l-stud', layer));
+        if (o.head + 1 < height - 0.3) prims.push(line(v, P(s, o.head + 1), P(s, height - 0.25), 'l-stud', layer));
+      }
+    }
+    for (const o of w.open) {
+      prims.push(line(v, P(o.a - 0.12, 0.125), P(o.a - 0.12, height - 0.25), 'l-stud l-king', layer));
+      prims.push(line(v, P(o.b + 0.12, 0.125), P(o.b + 0.12, height - 0.25), 'l-stud l-king', layer));
+      const ha = w.axis === 'x' ? [o.a - 0.25, base + o.head, w.at] : [w.at, base + o.head, o.a - 0.25];
+      const hb = w.axis === 'x' ? [o.b + 0.25, base + o.head + 1, w.at + T] : [w.at + T, base + o.head + 1, o.b + 0.25];
+      prims.push(...box(v, ha as V3, hb as V3, 'f-header', layer, 0.05));
+      if (o.sill > 0) prims.push(line(v, P(o.a, o.sill), P(o.b, o.sill), 'l-stud', layer));
+    }
+    // Shear wall sheathing on the exterior face, with edge nailing.
+    for (const [a, b] of w.sheath ?? []) {
+      const out = w.inset > 0 ? w.at + T + 0.04 : w.at - 0.04;
+      const Q = (s: number, y: number): V3 => (w.axis === 'x' ? [s, base + y, out] : [out, base + y, s]);
+      for (let s = a; s < b - 0.01; s += 4) {
+        const e = Math.min(s + 4, b);
+        prims.push(poly(v, [Q(s, 0.05), Q(s, height - 0.05), Q(e, height - 0.05), Q(e, 0.05)], 'f-sheath', layer, 0.3));
+        const m = 0.25;
+        prims.push({ ...poly(v, [Q(s + m, 0.3), Q(s + m, height - 0.3), Q(e - m, height - 0.3), Q(e - m, 0.3)], 'l-nail', layer, 0.31) });
+      }
+    }
+  }
+}
+
+// ——— Layer 1: first-floor walls + shear walls ———
+const wallsLower: Wall[] = [
+  { axis: 'x', at: 0, from: 0, to: W, inset: 0, open: [{ a: 6, b: 10, sill: 3, head: 7 }, { a: 20, b: 26, sill: 3, head: 7 }] },
+  { axis: 'z', at: 0, from: T, to: D - T, inset: 0, open: [{ a: 9, b: 13, sill: 3, head: 7 }] },
+  { axis: 'z', at: W - T, from: T, to: D - T, inset: T, open: [{ a: 10, b: 14, sill: 3, head: 7 }], sheath: [[T, 8], [16, D - T]] },
+  { axis: 'x', at: D - T, from: 0, to: W, inset: T, open: [{ a: 11, b: 19, sill: 0, head: 7 }, { a: 24, b: 28, sill: 3, head: 7 }], sheath: [[0, 8]] },
+];
+frame(L2, 9, wallsLower, 1);
+// Prefabricated shear panel beside the wide opening.
+prims.push(...box(v, [19.55, L2 + 0.125, D - T], [21.45, L2 + 8.75, D], 'f-prefab', 1, 0.4));
+
+// ——— Layer 2: floor framing ———
+prims.push(...box(v, [0, L3, 0], [W, L3 + 1, 0.1], 'f-rim', 2));
+prims.push(...box(v, [0, L3, 0.1], [0.1, L3 + 1, D - 0.1], 'f-rim', 2));
+const joistXs: number[] = [];
+for (let x = OC; x < W - 0.3; x += OC) joistXs.push(x);
+for (const x of joistXs) prims.push(line(v, [x, L3 + 1, 0.1], [x, L3 + 1, D - 0.1], 'l-joist', 2, -0.5));
+// subfloor: half the floor sheathed, 4x8 sheets, staggered
+for (let z = 0; z < D; z += 4) {
+  const off = (z / 4) % 2 ? 4 : 0;
+  for (let x = -off; x < 16; x += 8) {
+    const a = Math.max(0, x), b = Math.min(16, x + 8);
+    if (b - a < 0.5) continue;
+    prims.push(poly(v, [[a, L3 + 1.06, z], [b, L3 + 1.06, z], [b, L3 + 1.06, Math.min(D, z + 4)], [a, L3 + 1.06, Math.min(D, z + 4)]], 'f-subfloor', 2, -0.2));
+  }
+}
+prims.push(...box(v, [W - 0.1, L3, 0.1], [W, L3 + 1, D - 0.1], 'f-rim', 2, 0.6));
+prims.push(...box(v, [0, L3, D - 0.1], [W, L3 + 1, D], 'f-rim', 2, 0.6));
+
+// ——— Layer 3: upper walls ———
+const wallsUpper: Wall[] = [
+  { axis: 'x', at: 0, from: 0, to: W, inset: 0, open: [{ a: 5, b: 9, sill: 3, head: 7 }, { a: 22, b: 26, sill: 3, head: 7 }] },
+  { axis: 'z', at: 0, from: T, to: D - T, inset: 0, open: [] },
+  { axis: 'z', at: W - T, from: T, to: D - T, inset: T, open: [{ a: 9, b: 15, sill: 3, head: 7 }], sheath: [[T, 8]] },
+  { axis: 'x', at: D - T, from: 0, to: W, inset: T, open: [{ a: 5, b: 9, sill: 3, head: 7 }, { a: 14, b: 18, sill: 3, head: 7 }, { a: 23, b: 27, sill: 3, head: 7 }], sheath: [[W - 4, W]] },
+];
+frame(L4, 8, wallsUpper, 3);
+
+// ——— Layer 4: roof framing + sheathing ———
+const rise = 5, over = 1.25, run = D / 2 + over;
+const slopeY = (z: number) => rise - (Math.abs(z - D / 2) / (D / 2)) * rise;
+const eaveY = slopeY(-over);
+const rafterXs: number[] = [];
+for (let x = 0.07; x <= W; x += 2) rafterXs.push(x);
+for (const x of rafterXs) {
+  prims.push(line(v, [x, L5 + rise, D / 2], [x, L5 + eaveY, -over], 'l-rafter', 4, -1));
+  prims.push(line(v, [x, L5 + rise, D / 2], [x, L5 + eaveY, D + over], 'l-rafter', 4, 0));
+}
+// gable-end studs under the rafters
+for (const gx of [0.07, W - 0.07]) {
+  for (let z = OC; z < D; z += OC) prims.push(line(v, [gx, L5, z], [gx, L5 + slopeY(z), z], 'l-stud', 4, gx > 1 ? 0.5 : -1.5));
+  prims.push(line(v, [gx, L5, 0], [gx, L5, D], 'l-stud', 4, gx > 1 ? 0.5 : -1.5));
+}
+prims.push(...box(v, [-0.6, L5 + rise - 0.9, D / 2 - 0.07], [W + 0.6, L5 + rise + 0.1, D / 2 + 0.07], 'f-ridge', 4, -0.2));
+// back slope: fully sheathed
+for (let s = 0; s < run; s += 4) {
+  const z0 = D / 2 - s, z1 = Math.max(-over, D / 2 - s - 4);
+  for (let x = -0.6; x < W + 0.6; x += 8) {
+    const x1 = Math.min(W + 0.6, x + 8);
+    prims.push(poly(v, [[x, L5 + slopeY(z0) + 0.1, z0], [x1, L5 + slopeY(z0) + 0.1, z0], [x1, L5 + slopeY(z1) + 0.1, z1], [x, L5 + slopeY(z1) + 0.1, z1]], 'f-roof', 4, -2));
+  }
+}
+// front slope: sheathing in progress — left two-thirds done
+for (let s = 0; s < run; s += 4) {
+  const z0 = D / 2 + s, z1 = Math.min(D + over, D / 2 + s + 4);
+  const stop = s < 4 ? 15.4 : s < 8 ? 19.4 : 23.4;
+  for (let x = -0.6; x < stop; x += 8) {
+    const x1 = Math.min(stop, x + 8);
+    prims.push(poly(v, [[x, L5 + slopeY(z0) + 0.1, z0], [x1, L5 + slopeY(z0) + 0.1, z0], [x1, L5 + slopeY(z1) + 0.1, z1], [x, L5 + slopeY(z1) + 0.1, z1]], 'f-roof', 4, 2));
+  }
+}
+prims.push(line(v, [-0.6, L5 + eaveY, D + over], [W + 0.6, L5 + eaveY, D + over], 'l-fascia', 4, 3));
+prims.push(line(v, [-0.6, L5 + eaveY, -over], [W + 0.6, L5 + eaveY, -over], 'l-fascia', 4, -3));
+
+// ——— Explode guides: dashed corner lines across each gap ———
+const gaps: [number, number][] = [[L1, L2], [L2 + 9, L3], [L3 + 1.06, L4], [L4 + 8, L5]];
+const guideSegs: [V3, V3][] = [];
+for (const [a, b] of gaps) {
+  for (const [x, z] of [[W, D], [0, D], [W, 0]] as [number, number][]) guideSegs.push([[x, a, z], [x, b, z]]);
+}
+
+// ——— Frame the drawing ———
+const extents: V3[] = [[0, L1 - 1.4, 0], [W, L1 - 1.4, D], [0, L1 - 1.4, D], [W, L5 + rise + 0.2, D / 2], [-0.6, L5 + eaveY, D + over], [W + 0.6, L5 + eaveY, -over], [W + 0.6, L5 + eaveY, D + over]];
+const bb = bounds(v, extents);
+const padL = 6, padT = 14, labelW = 236;
+const ox = -bb.minX + padL, oy = -bb.minY + padT;
+const vbW = Math.ceil(bb.maxX - bb.minX + padL + labelW);
+const vbH = Math.ceil(bb.maxY - bb.minY + padT + 16);
+const body = render(v, prims, ox, oy);
+const pt = (p: V3) => { const [x, y] = project(v, p); return `${(x + ox).toFixed(1)} ${(y + oy).toFixed(1)}`; };
+const guidePath = guideSegs.map(([a, b]) => `M${pt(a)}L${pt(b)}`).join('');
+
+// Labels: each layer's right-hand silhouette corner, leader straight out to the label column.
+const tag = [
+  { n: '01', t: 'Foundation', s: 'Forms · steel · embeds · pour', at: [W, L1 - 0.7, 0] as V3 },
+  { n: '02', t: 'Walls + shear walls', s: 'Studs 16" o.c. · hold-downs', at: [W, L2 + 4.5, 0] as V3 },
+  { n: '03', t: 'Floor framing', s: 'Rim · joists · subfloor', at: [W, L3 + 0.5, 0] as V3 },
+  { n: '04', t: 'Upper walls', s: 'Plates · studs · sheathing', at: [W, L4 + 4, 0] as V3 },
+  { n: '05', t: 'Roof framing', s: 'Ridge · rafters · sheathing', at: [W + 0.6, L5 + eaveY + 1.2, D / 2 - 3] as V3 },
+];
+const labelX = vbW - labelW + 28;
+const labels = tag.map((l) => {
+  const [px, py] = project(v, l.at);
+  return { ...l, px: px + ox, py: py + oy };
+});
+const ys = labels.map((l) => l.py);
+---
+<svg
+  class="axon"
+  viewBox={`0 0 ${vbW} ${vbH}`}
+  role="img"
+  aria-labelledby="axon-title axon-desc"
+  data-w={vbW}
+  data-h={vbH}
+>
+  <title id="axon-title">Scope of one Shearbase contract, exploded</title>
+  <desc id="axon-desc">Exploded axonometric drawing of a two-story house: concrete slab foundation with anchor bolts and hold-down anchors, first-floor wall framing with shear wall sheathing and a prefabricated shear panel, floor framing, second-floor walls, and roof framing with sheathing in progress.</desc>
+  <defs>
+    <pattern id="hatch-concrete" width="7" height="7" patternUnits="userSpaceOnUse">
+      <circle cx="1.5" cy="1.5" r="0.55" fill="#16171a" opacity=".45" />
+      <circle cx="5" cy="4.5" r="0.4" fill="#16171a" opacity=".35" />
+      <path d="M4.6 1.2l1.3 1.6h-2.2z" fill="none" stroke="#16171a" stroke-width=".4" opacity=".35" />
+    </pattern>
+  </defs>
+  <path class="guides" d={guidePath} />
+  {/* drawing body */}
+  <g set:html={body} />
+  {/* labels */}
+  <g class="tags">
+    {labels.map((l, i) => (
+      <g class="tag" style={`--i:${i}`}>
+        <path class="tag__leader" d={`M${(l.px + 4).toFixed(1)} ${l.py.toFixed(1)}H${(labelX - 8).toFixed(1)}`} pathLength="1" />
+        <circle class="tag__dot" cx={l.px.toFixed(1)} cy={l.py.toFixed(1)} r="2.6" />
+        <text class="tag__n" x={labelX} y={(ys[i] + 4).toFixed(1)}>{l.n}</text>
+        <text class="tag__t" x={labelX + 24} y={(ys[i] + 4).toFixed(1)}>{l.t}</text>
+        <text class="tag__s" x={labelX + 24} y={(ys[i] + 19).toFixed(1)}>{l.s}</text>
+      </g>
+    ))}
+  </g>
+</svg>
+
+<style>
+  .axon { width: 100%; height: auto; overflow: visible; }
+  .axon :global(path) { vector-effect: non-scaling-stroke; }
+  .axon :global(.f-concrete) { fill: #dedad0; stroke: var(--ink); stroke-width: 1; stroke-linejoin: round; }
+  .axon :global(.f-concrete.s-fz), .axon :global(.f-concrete.s-fx) { fill: url(#hatch-concrete) #dedad0; }
+  .axon :global(.f-concrete.s-fx) { fill: #d3cfc4; }
+  .axon :global(.f-plate), .axon :global(.f-rim), .axon :global(.f-header), .axon :global(.f-ridge) { fill: #ecdcbc; stroke: var(--ink); stroke-width: .8; stroke-linejoin: round; }
+  .axon :global(.f-plate.s-top), .axon :global(.f-rim.s-top), .axon :global(.f-header.s-top), .axon :global(.f-ridge.s-top) { fill: #f4e8cf; }
+  .axon :global(.f-plate.s-fx), .axon :global(.f-rim.s-fx), .axon :global(.f-header.s-fx) { fill: #dcc69c; }
+  .axon :global(.f-sheath) { fill: #e6d3aa; stroke: var(--ink); stroke-width: .8; stroke-linejoin: round; }
+  .axon :global(.l-nail) { fill: none; stroke: var(--ink); stroke-width: 1.2; stroke-dasharray: 0 3.2; stroke-linecap: round; opacity: .55; }
+  .axon :global(.f-prefab) { fill: #4a4d55; stroke: var(--ink); stroke-width: .8; }
+  .axon :global(.f-prefab.s-top) { fill: #6a6e77; }
+  .axon :global(.f-subfloor) { fill: #eadbb9; stroke: var(--ink); stroke-width: .7; }
+  .axon :global(.f-roof) { fill: #e3cfa5; stroke: var(--ink); stroke-width: .7; stroke-linejoin: round; }
+  .axon :global(.l-stud) { stroke: var(--ink-2); stroke-width: .8; }
+  .axon :global(.l-king) { stroke: var(--ink); }
+  .axon :global(.l-joist) { stroke: var(--ink-2); stroke-width: .8; }
+  .axon :global(.l-rafter) { stroke: var(--ink-2); stroke-width: .85; }
+  .axon :global(.l-fascia) { stroke: var(--ink); stroke-width: 1; }
+  .axon :global(.l-bolt) { stroke: var(--ink); stroke-width: 1.4; }
+  .axon :global(.l-hd) { stroke: var(--accent); stroke-width: 2; }
+  .guides { fill: none; stroke: var(--line); stroke-width: 1; stroke-dasharray: 3 4; }
+  .tag__leader { fill: none; stroke: var(--ink); stroke-width: .8; }
+  .tag__dot { fill: var(--accent); stroke: var(--ink); stroke-width: .8; }
+  .tag__n, .tag__s { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .04em; fill: var(--ink-3); text-transform: uppercase; }
+  .tag__n { fill: var(--accent-ink); }
+  .tag__t { font-family: var(--font-display); font-stretch: 118%; font-weight: 620; font-size: 14px; fill: var(--ink); }
+  
+  /* The drawing draws itself, layer by layer, bottom up. CSS only: no JS, no layout work. */
+  @media (prefers-reduced-motion: no-preference) {
+    .axon :global(.L) { animation: axon-in 0.9s var(--ease) both; animation-delay: calc(0.15s + var(--l) * 0.22s); }
+    .axon :global(.L path[pathLength]) { stroke-dasharray: 1; stroke-dashoffset: 1; animation: axon-draw 1.1s var(--ease) forwards; animation-delay: calc(0.1s + var(--l) * 0.22s); }
+    .guides { animation: axon-in 1.2s var(--ease) 1.1s both; }
+    .tag { animation: axon-in .6s var(--ease) both; animation-delay: calc(1.2s + var(--i) * .1s); }
+    .tag__leader { stroke-dasharray: 1; stroke-dashoffset: 1; animation: axon-draw .8s var(--ease) forwards; animation-delay: calc(1.2s + var(--i) * .1s); }
+  }
+  @keyframes axon-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  @keyframes axon-draw { to { stroke-dashoffset: 0; } }
+
+  @media (max-width: 719px) {
+    .tag__s { display: none; }
+    .tag__t { font-size: 19px; }
+    .tag__n { font-size: 16px; }
+    .tag__dot { r: 4px; }
+  }
+</style>
