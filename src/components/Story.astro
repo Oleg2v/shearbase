@@ -1,1 +1,271 @@
-<section id="sequence" style="min-height:100vh"></section>
+---
+// SB-02 — Sequence. Text lives in HTML (indexable, readable); the canvas is decoration.
+// 3D mode: sticky canvas, steps scroll over it. Static mode (reduced motion, weak devices, no JS):
+// each step shows a still of its stage.
+const steps = [
+  {
+    t: 'Layout & excavation',
+    p: 'Building lines come off the approved plans onto batter boards, and string lines carry them across the lot. Footing trenches are dug to the width and depth on the structural drawings.',
+    alt: 'Lot with footing trenches dug and string lines on batter boards at each corner',
+  },
+  {
+    t: 'Forms & rebar',
+    p: 'Edge forms set to grade and staked. Vapor retarder under the slab. Footing steel and slab reinforcing tied and set on chairs, with the sizes, spacing and laps the S-sheets call for.',
+    alt: 'Edge forms around the slab, footing steel in the trench and slab reinforcing on chairs',
+  },
+  {
+    t: 'Embeds & anchor bolts',
+    p: 'Anchor bolts, hold-down anchors and strap hold-downs are set before the pour. Prefabricated shear panels such as Simpson Strong-Wall or Hardy Frame get their anchors set by the manufacturer’s template, so the panel lands where the plans put it.',
+    alt: 'Anchor bolts, hold-down anchor rods, strap hold-downs and a shear panel anchor template set in the forms',
+    inspect: { when: 'Before the pour', what: 'Foundation inspection: forms, steel and embeds signed off by LADBS or LA County Building & Safety before concrete is ordered.' },
+  },
+  {
+    t: 'Pour',
+    p: 'Slab and thickened edge placed, consolidated and finished around inspected steel and embeds, then cured before the framing loads it.',
+    alt: 'Concrete slab with thickened edge poured, anchor bolts and hold-down rods standing out of the concrete',
+  },
+  {
+    t: 'Sill plates & hold-downs',
+    p: 'Forms stripped. Pressure-treated sill plates go down over the anchor bolts with plate washers. Hold-down hardware goes onto its anchor rods at the end posts the shear wall schedule calls out.',
+    alt: 'Pressure-treated sill plates on the slab with plate washers and hold-down hardware on anchor rods',
+  },
+  {
+    t: 'Walls & shear walls',
+    p: 'First-floor walls framed at 16 inches on center, openings headed per plan. Shear walls sheathed and edge-nailed to the nailing schedule; prefabricated panels set and tied in.',
+    alt: 'First-floor wall framing at 16 inches on center with shear wall sheathing and a prefabricated shear panel',
+    inspect: { when: 'Before cover', what: 'Shear wall nailing inspected while every nail is still visible.' },
+  },
+  {
+    t: 'Floor framing & upper walls',
+    p: 'Rim board, I-joists and subfloor sheathing, then the second-floor walls stack on the same lines, with hold-downs continuing through the floor where the plans call for them.',
+    alt: 'Second-floor I-joists and subfloor sheathing with second-floor walls framed above',
+  },
+  {
+    t: 'Rafters & roof sheathing',
+    p: 'Ridge, rafters and gable-end framing, then roof sheathing nailed off as the roof diaphragm. The frame is ready for its inspection and for the next trades.',
+    alt: 'Roof framed with ridge, rafters and gable-end studs and covered with roof sheathing',
+    inspect: { when: 'Frame complete', what: 'Roof sheathing nailing, then frame inspection.' },
+  },
+];
+const pad = (n: number) => String(n).padStart(2, '0');
+const POSTER_W = 1200, POSTER_H = 900;
+---
+<section id="sequence" class="story" aria-labelledby="story-h">
+  <div class="story__intro wrap">
+    <div class="sheet-head">
+      <span class="label label--ink">SB-02</span>
+      <span class="label">Sequence</span>
+      <span class="label">8 stages · 1 subcontract</span>
+    </div>
+    <div class="story__introgrid">
+      <h2 id="story-h" class="h2">Foundation to frame, in the order it gets built.</h2>
+      <p class="lede">
+        Most projects split this work between a concrete sub and a framer. Every handoff between them is a place
+        for a misplaced anchor bolt, a missed hold-down or a week of waiting. Here is the same scope carried by one
+        subcontractor, stage by stage.
+      </p>
+    </div>
+  </div>
+
+  <div class="story__body">
+    <div class="story__stage" aria-hidden="true">
+      <img class="story__poster" src="/story/stage-0.webp" width={POSTER_W} height={POSTER_H} alt="" loading="lazy" decoding="async" />
+      <canvas class="story__canvas"></canvas>
+      <div class="story__callouts"></div>
+      <div class="story__hud">
+        <div class="hud__row">
+          <span class="label label--ink hud__n">Stage <b>01</b> / 08</span>
+          <span class="label hud__t">{steps[0].t}</span>
+        </div>
+        <div class="hud__bar">
+          {steps.map((_, i) => <span class="hud__tick" style={`--i:${i}`}></span>)}
+          <span class="hud__fill"></span>
+        </div>
+      </div>
+    </div>
+
+    <ol class="story__steps" role="list">
+      {steps.map((s, i) => (
+        <li class="step" data-stage={i}>
+          <article class="step__card">
+            <p class="label label--accent step__n">Stage {pad(i + 1)} / 08</p>
+            <h3 class="h3 step__t">{s.t}</h3>
+            <p class="step__p">{s.p}</p>
+            {s.inspect && (
+              <aside class="inspect" aria-label="Inspection">
+                <span class="inspect__stamp label">Inspection · {s.inspect.when}</span>
+                <span class="inspect__what">{s.inspect.what}</span>
+              </aside>
+            )}
+            <figure class="step__fig">
+              <img src={`/story/stage-${i + 1}.webp`} width={POSTER_W} height={POSTER_H} alt={s.alt} loading="lazy" decoding="async" />
+            </figure>
+          </article>
+        </li>
+      ))}
+      <li class="step step--final" data-stage="8">
+        <div class="final">
+          <p class="display final__t">Foundation <br class="m" />to&nbsp;frame.<br /> One crew, <br class="m" />one&nbsp;contract.</p>
+          <p class="lede final__p">The company that sets the anchor bolts is the company that lands the hold-downs on them. One schedule, one point of contact, one subcontract to manage.</p>
+          <div class="final__cta">
+            <a class="btn btn--primary" href="#bid">Send plans for a bid
+              <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 8h13M9.5 3.5 14 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" /></svg>
+            </a>
+          </div>
+        </div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<script>
+  // Load three.js + GSAP + Lenis only when a visitor actually heads for the sequence:
+  // first interaction, or the section coming close. Lab tools that never scroll never pay for it.
+  const root = document.querySelector<HTMLElement>('.story');
+  if (root && document.documentElement.dataset.story === '3d') {
+    let started = false;
+    const evs = ['scroll', 'wheel', 'touchstart', 'pointerdown', 'keydown'] as const;
+    const io = new IntersectionObserver((en) => { if (en.some((x) => x.isIntersecting)) go(); }, { rootMargin: '0px' });
+    function cleanup() { evs.forEach((e) => removeEventListener(e, go)); io.disconnect(); }
+    function go() {
+      if (started) return;
+      started = true;
+      cleanup();
+      const run = () =>
+        import('../scripts/story/main')
+          .then((m) => m.start(root!))
+          .catch(() => root!.classList.add('story--fail'));
+      if ('requestIdleCallback' in window) requestIdleCallback(run, { timeout: 500 });
+      else setTimeout(run, 60);
+    }
+    evs.forEach((e) => addEventListener(e, go, { passive: true, once: true }));
+    io.observe(root.querySelector('.story__body') ?? root);
+  }
+</script>
+
+<style>
+  .story { position: relative; z-index: 1; padding-top: 96px; }
+  .story__introgrid { display: grid; gap: 24px; padding-block: 28px 48px; }
+
+  /* ——— static (default without JS / reduced motion) ——— */
+  .story__stage { display: none; }
+  .story__steps { margin: 0; padding: 0 var(--margin); counter-reset: step; }
+  .step { padding-block: 28px; border-top: 1px solid var(--rule); }
+  .step__card { display: grid; gap: 12px; max-width: 44rem; }
+  .step__p { color: var(--ink-2); max-width: 38em; font-size: 0.9688rem; line-height: 1.5; }
+  .step__fig { margin: 8px 0 0; background: var(--paper-2); }
+  .step__fig img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+
+  .inspect {
+    display: grid; gap: 6px; margin-top: 6px; padding: 12px 14px;
+    border: 1px solid var(--ink); border-left: 4px solid var(--accent); background: var(--paper);
+  }
+  .inspect__stamp { color: var(--ink); }
+  .inspect__what { font-size: 0.9375rem; line-height: 1.45; }
+
+  .final { padding-block: 48px 64px; display: grid; gap: 22px; }
+  .final__t { font-size: clamp(2.25rem, 1rem + 4vw, 4.75rem); }
+  .final__t br.m { display: none; }
+  .final__cta { display: flex; gap: 12px; flex-wrap: wrap; }
+
+  /* ——— 3D mode ——— */
+  :global(html[data-story='3d']) .story__body { position: relative; }
+  :global(html[data-story='3d']) .story__stage {
+    display: block; position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden;
+    border-top: 1px solid var(--ink); background: var(--paper);
+  }
+  :global(html[data-story='3d']) .story__steps { position: relative; margin-top: -100vh; margin-top: -100svh; pointer-events: none; }
+  :global(html[data-story='3d']) .step {
+    min-height: 100vh; min-height: 100svh; border: 0; padding: 0;
+    display: flex; align-items: flex-end;
+  }
+  :global(html[data-story='3d']) .step__card {
+    pointer-events: auto;
+    background: rgb(241 239 232 / 0.94);
+    border-top: 1px solid var(--ink);
+    padding: 16px 0 calc(20px + env(safe-area-inset-bottom));
+    width: 100%;
+  }
+  :global(html[data-story='3d']) .step__fig { display: none; }
+  :global(html[data-story='3d']) .step--final { align-items: flex-end; }
+  :global(html[data-story='3d']) .final__t { font-size: clamp(2rem, 1rem + 3.4vw, 4.75rem); }
+  :global(html[data-story='3d']) .final { pointer-events: auto; background: rgb(241 239 232 / 0.9); padding: 28px 0; }
+  :global(html[data-story='3d']) .story--fail .story__steps { margin-top: 0; }
+  :global(html[data-story='3d']) .story--fail .story__stage { display: none; }
+  :global(html[data-story='3d']) .story--fail .step { min-height: 0; }
+  :global(html[data-story='3d']) .story--fail .step__fig { display: block; }
+  :global(html[data-story='3d']) .story--fail .step { display: block; }
+
+  .story__poster, .story__canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .story__poster { object-fit: cover; object-position: 50% 20%; opacity: .9; }
+  .story__canvas { opacity: 0; transition: opacity .8s var(--ease); }
+  .story.is-live .story__canvas { opacity: 1; }
+  .story.is-live .story__poster { visibility: hidden; }
+
+  .story__hud {
+    position: absolute; left: var(--margin); right: var(--margin); top: calc(var(--header-h) + 14px);
+    display: grid; gap: 10px;
+  }
+  .hud__row { display: flex; gap: 14px; align-items: baseline; }
+  .hud__n b { font-weight: 500; color: var(--accent-ink); }
+  .hud__bar { position: relative; height: 10px; border-bottom: 1px solid var(--ink); }
+  .hud__tick { position: absolute; bottom: 0; left: calc(var(--i) * 12.5%); height: 10px; border-left: 1px solid var(--ink); }
+  .hud__fill { position: absolute; left: 0; bottom: -1px; height: 3px; width: 100%; background: var(--accent); transform-origin: 0 50%; transform: scaleX(0); }
+
+  /* callouts are positioned by script each frame */
+  .story__callouts { position: absolute; inset: 0; pointer-events: none; }
+  .story__callouts :global(.co) {
+    position: absolute; left: 0; top: 0; opacity: 0; transition: opacity .35s var(--ease);
+    will-change: transform;
+  }
+  .story__callouts :global(.co.on) { opacity: 1; }
+  .story__callouts :global(.co__dot) {
+    position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%;
+    background: var(--accent); box-shadow: 0 0 0 1.5px var(--ink);
+  }
+  .story__callouts :global(.co__lead) {
+    position: absolute; left: 0; top: 0; width: 34px; height: 1px; background: var(--ink);
+    transform-origin: 0 0;
+  }
+  .story__callouts :global(.co__txt) {
+    position: absolute; left: 0; top: 0; white-space: nowrap;
+    font-family: var(--font-mono); font-size: 11px; letter-spacing: .04em; text-transform: uppercase;
+    background: var(--paper); border: 1px solid var(--ink); padding: 3px 7px;
+  }
+
+  @media (min-width: 720px) {
+    .story__introgrid { grid-template-columns: repeat(8, 1fr); }
+    .story__introgrid .h2 { grid-column: 1 / span 6; }
+    .story__introgrid .lede { grid-column: 4 / span 5; }
+    .step__card { gap: 14px; }
+    .step__p { font-size: 1.0625rem; line-height: 1.55; }
+  }
+  @media (min-width: 1100px) {
+    .story { padding-top: 140px; }
+    .story__introgrid { grid-template-columns: repeat(12, 1fr); align-items: end; padding-block: 36px 72px; }
+    .story__introgrid .h2 { grid-column: 1 / span 7; }
+    .story__introgrid .lede { grid-column: 9 / span 4; }
+    .story__steps { display: block; }
+    .step { display: block; padding-block: 40px; }
+    .step__card { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 0; row-gap: 14px; align-content: start; max-width: none; }
+    .step__card > * { grid-column: 1 / span 5; }
+    .step__card > .step__fig { grid-column: 7 / span 6; grid-row: 1 / span 6; margin: 0; }
+
+    :global(html[data-story='3d']) .step { display: flex; align-items: center; padding: 0; }
+    :global(html[data-story='3d']) .step__card {
+      width: calc(var(--bay) * 4); grid-template-columns: 1fr; padding: 22px 26px 26px 0; border-top: 1px solid var(--ink);
+      background: transparent;
+    }
+    :global(html[data-story='3d']) .step__card > * { grid-column: 1; }
+    :global(html[data-story='3d']) .step--final { display: flex; align-items: center; }
+    .final__t br.m { display: inline; }
+    :global(html[data-story='3d']) .final { background: transparent; max-width: calc(var(--bay) * 6); }
+    :global(html[data-story='3d']) .story__stage::after {
+      content: ""; position: absolute; inset: 0 auto 0 0; width: calc(var(--margin) + var(--bay) * 5.4);
+      background: linear-gradient(90deg, rgb(241 239 232 / 0.94) 62%, rgb(241 239 232 / 0));
+      pointer-events: none;
+    }
+    .story__hud { top: auto; bottom: 26px; left: calc(var(--margin) + var(--bay) * 5); right: var(--margin); }
+    .story__callouts :global(.co__txt) { font-size: 11.5px; }
+  }
+</style>

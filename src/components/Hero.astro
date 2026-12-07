@@ -38,7 +38,11 @@ const ftin = (i: number) => {
       </div>
     </div>
     <figure class="hero__fig">
-      <HeroDrawing />
+      <div class="hero__draw">
+        <HeroDrawing />
+        <span class="hero__wipe" aria-hidden="true"></span>
+        <span class="hero__scanwrap" aria-hidden="true"><span class="hero__scan"></span></span>
+      </div>
       <figcaption class="label">
         <span>Fig. 1 — One contract, exploded</span>
         <span>Axonometric · NTS</span>
@@ -103,6 +107,23 @@ const ftin = (i: number) => {
   .hero__lede { margin-top: 24px; }
   .hero__cta { display: grid; gap: 10px; margin-top: 28px; }
   .hero__fig { margin: 0; }
+  .hero__draw { position: relative; }
+  /* Reveal from the foundation up: one composited transform, no repaint of the SVG. */
+  .hero__wipe, .hero__scanwrap { display: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .hero__wipe {
+      display: block; position: absolute; inset: -2px -2px 0; pointer-events: none;
+      background: var(--paper); transform-origin: 50% 0;
+      animation: hero-wipe 1.6s cubic-bezier(.65, 0, .25, 1) .15s both;
+    }
+    .hero__scanwrap {
+      display: block; position: absolute; inset: 0; pointer-events: none;
+      animation: hero-scan 1.6s cubic-bezier(.65, 0, .25, 1) .15s both;
+    }
+    .hero__scan { position: absolute; left: -2px; right: -2px; bottom: 0; height: 2px; background: var(--accent); }
+  }
+  @keyframes hero-wipe { from { transform: scaleY(1); } to { transform: scaleY(0); } }
+  @keyframes hero-scan { 0% { transform: translateY(0); opacity: 1; } 88% { opacity: 1; } 100% { transform: translateY(-100%); opacity: 0; } }
   .hero__fig figcaption {
     display: flex; justify-content: space-between; gap: 12px;
     border-top: 1px solid var(--ink); padding-top: 8px; margin-top: 12px;

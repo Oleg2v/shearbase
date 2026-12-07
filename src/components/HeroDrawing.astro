@@ -252,16 +252,7 @@ const ys = labels.map((l) => l.py);
   .tag__n { fill: var(--accent-ink); }
   .tag__t { font-family: var(--font-display); font-stretch: 118%; font-weight: 620; font-size: 14px; fill: var(--ink); }
   
-  /* The drawing draws itself, layer by layer, bottom up. CSS only: no JS, no layout work. */
-  @media (prefers-reduced-motion: no-preference) {
-    .axon :global(.L) { animation: axon-in 0.9s var(--ease) both; animation-delay: calc(0.15s + var(--l) * 0.22s); }
-    .axon :global(.L path[pathLength]) { stroke-dasharray: 1; stroke-dashoffset: 1; animation: axon-draw 1.1s var(--ease) forwards; animation-delay: calc(0.1s + var(--l) * 0.22s); }
-    .guides { animation: axon-in 1.2s var(--ease) 1.1s both; }
-    .tag { animation: axon-in .6s var(--ease) both; animation-delay: calc(1.2s + var(--i) * .1s); }
-    .tag__leader { stroke-dasharray: 1; stroke-dashoffset: 1; animation: axon-draw .8s var(--ease) forwards; animation-delay: calc(1.2s + var(--i) * .1s); }
-  }
-  @keyframes axon-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-  @keyframes axon-draw { to { stroke-dashoffset: 0; } }
+
 
   @media (max-width: 719px) {
     .tag__s { display: none; }
