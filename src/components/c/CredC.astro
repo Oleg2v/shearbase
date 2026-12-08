@@ -1,0 +1,51 @@
+---
+// Credentials a GC checks at prequalification. Unconfirmed facts render as dashed placeholders.
+import Ph from '../Ph.astro';
+import { FACTS } from '../../lib/site';
+const arrow = `<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>`;
+const ROWS = [
+  { k: 'CSLB license', v: FACTS.license },
+  { k: 'Classifications', v: FACTS.licenseClasses },
+  { k: 'General liability', v: FACTS.glLimits },
+  { k: 'Workers’ comp', v: FACTS.workersComp },
+  { k: 'Bid turnaround', v: FACTS.bidTurnaround },
+  { k: 'Crews', v: FACTS.crews },
+  { k: 'Service area', v: FACTS.serviceArea },
+];
+---
+<section class="cred" id="prequal" aria-labelledby="cred-h">
+  <div class="wrap cred__grid">
+    <div class="cred__head">
+      <h2 class="h2 rv" id="cred-h">Credentials, <em>on&nbsp;file.</em></h2>
+      <p class="lede muted rv">License, insurance and turnaround: the first things a general contractor checks before a subcontractor goes on the bid list.</p>
+      <a class="btn btn--blue rv" href="#bid">Request the prequal package <span class="btn__i" set:html={arrow} /></a>
+    </div>
+    <dl class="cred__list">
+      {ROWS.map((r) => (
+        <div class="cred__row rv">
+          <dt class="meta">{r.k}</dt>
+          <dd><Ph v={r.v} /></dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+</section>
+
+<style>
+  .cred { background: var(--white); color: var(--ink); padding-block: 96px 104px; border-top: 1px solid var(--rule); }
+  .cred__grid { display: grid; gap: 48px; }
+  .cred__head { display: grid; gap: 22px; justify-items: start; align-content: start; }
+  .cred__list { display: grid; border-top: 1px solid var(--ink); }
+  .cred__row {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 16px;
+    padding-block: 20px; border-bottom: 1px solid var(--rule);
+  }
+  .cred__row dt { color: var(--ink-2); }
+  .cred__row dd { font-family: var(--serif); font-size: clamp(1.5rem, 1.2rem + 1vw, 2.25rem); line-height: 1.1; text-align: right; }
+  .cred__row :global(.ph) { color: var(--blue); }
+  @media (min-width: 1100px) {
+    .cred { padding-block: 140px; }
+    .cred__grid { grid-template-columns: 5fr 7fr; gap: 72px; align-items: start; }
+    .cred__head { position: sticky; top: calc(var(--header-h) + 40px); }
+  }
+</style>

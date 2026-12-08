@@ -1,0 +1,24 @@
+---
+// Design direction C, for review next to A and B. Not indexed; canonical points at the real home page.
+import BaseC from '../../layouts/BaseC.astro';
+import HeaderC from '../../components/c/HeaderC.astro';
+import ShowC from '../../components/c/ShowC.astro';
+import SequenceC from '../../components/c/SequenceC.astro';
+import CredC from '../../components/c/CredC.astro';
+import BidC from '../../components/c/BidC.astro';
+import FooterC from '../../components/c/FooterC.astro';
+
+const title = 'Foundation & Framing Contractor in Los Angeles | Shearbase';
+const description =
+  'Concrete foundations and wood framing for GCs and developers in Los Angeles County. One subcontractor from the footing trench to roof sheathing. Send plans for a bid.';
+---
+<BaseC title={title} description={description} path="/c/" canonicalPath="/" noindex>
+  <HeaderC />
+  <main id="main">
+    <ShowC />
+    <SequenceC />
+    <CredC />
+    <BidC />
+  </main>
+  <FooterC />
+</BaseC>

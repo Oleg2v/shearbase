@@ -1,0 +1,39 @@
+---
+// The close: one line of display type, one button, the contact facts.
+import Ph from '../Ph.astro';
+import { FACTS } from '../../lib/site';
+const arrow = `<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>`;
+---
+<section class="bid on-blue" id="bid" aria-labelledby="bid-h">
+  <div class="wrap">
+    <h2 class="bid__h rv" id="bid-h"><span>Send the <em>plans.</em></span></h2>
+    <div class="bid__row">
+      <p class="lede rv">Concrete and framing bid together, as one subcontract. Structural drawings are enough to start.</p>
+      <a class="btn btn--light rv" href="#bid">Send plans for a bid <span class="btn__i" set:html={arrow} /></a>
+    </div>
+    <dl class="bid__facts">
+      <div class="rv"><dt class="meta">Bids</dt><dd><Ph v={FACTS.email} /></dd></div>
+      <div class="rv"><dt class="meta">Phone</dt><dd><Ph v={FACTS.phone} /></dd></div>
+      <div class="rv"><dt class="meta">Turnaround</dt><dd><Ph v={FACTS.bidTurnaround} /></dd></div>
+      <div class="rv"><dt class="meta">Area</dt><dd>{FACTS.serviceArea}</dd></div>
+    </dl>
+  </div>
+</section>
+
+<style>
+  .bid { padding-block: 96px 64px; }
+  .bid .wrap { container-type: inline-size; }
+  .bid__h { font-family: var(--serif); font-weight: 400; line-height: 0.92; letter-spacing: -0.02em; }
+  .bid__h span { display: block; white-space: nowrap; font-size: calc(100cqi / 5.3); }
+  .bid__h em { font-style: italic; }
+  .bid__row { display: grid; gap: 24px; justify-items: start; margin-top: 36px; }
+  .bid__facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; margin-top: 64px; border-top: 1px solid var(--on-blue-rule); }
+  .bid__facts div { display: grid; gap: 6px; padding-block: 18px; border-bottom: 1px solid var(--on-blue-rule); }
+  .bid__facts dt { color: var(--on-blue-2); }
+  .bid__facts dd { font-family: var(--serif); font-size: 1.5rem; line-height: 1.15; }
+  @media (min-width: 1100px) {
+    .bid { padding-block: 150px 80px; }
+    .bid__row { grid-template-columns: minmax(0, 1fr) auto; align-items: end; margin-top: 48px; }
+    .bid__facts { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 96px; }
+  }
+</style>

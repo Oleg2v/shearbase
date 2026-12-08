@@ -1,0 +1,154 @@
+---
+// The eight stages as a gallery of the same corner photographed at the end of each stage. On desktop
+// the strip is pinned and slides sideways as the page scrolls; on phones it is a native swipe strip.
+import { STEPS } from '../../lib/sequence';
+const ROMAN = ['i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii', 'viii'];
+const prev = `<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H3M7 4 3 8l4 4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>`;
+const next = `<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>`;
+---
+<section class="seq" id="sequence" aria-labelledby="seq-h">
+  <div class="seq__pin">
+    <div class="seq__rail">
+      <header class="seq__intro">
+        <h2 class="h2 rv" id="seq-h">Eight stages, <em>one crew.</em></h2>
+        <p class="lede muted rv">
+          From the first string line to the last sheet of roof sheathing, the same subcontractor is on the lot.
+          Three inspections sit inside the sequence: the foundation before the pour, shear wall nailing before
+          cover, and the frame.
+        </p>
+        <div class="seq__ctl" aria-label="Gallery controls">
+          <button class="seq__b" type="button" data-dir="-1" aria-label="Previous stage" set:html={prev} />
+          <p class="seq__count meta" aria-live="polite"><span class="seq__i">i</span> / viii</p>
+          <button class="seq__b" type="button" data-dir="1" aria-label="Next stage" set:html={next} />
+        </div>
+      </header>
+      <ol class="seq__track" role="list" tabindex="0" aria-label="The eight stages">
+        {STEPS.map((s, i) => (
+          <li class="card">
+            <div class="card__img">
+              <img src={`/specimen/stage-${i + 1}.webp`} width="800" height="1000" loading="lazy" decoding="async" alt={s.alt} />
+            </div>
+            <div class="card__body">
+              <p class="card__n">{ROMAN[i]}</p>
+              <h3 class="h3">{s.t}</h3>
+              <p class="small muted">{s.p}</p>
+              {s.inspect && (
+                <p class="card__ins small"><span>Inspection · {s.inspect.when}</span>{s.inspect.what}</p>
+              )}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>
+
+<script>
+  const sec = document.querySelector<HTMLElement>('.seq');
+  if (sec) {
+    const rail = sec.querySelector<HTMLElement>('.seq__rail')!;
+    const track = sec.querySelector<HTMLElement>('.seq__track')!;
+    const cards = [...track.querySelectorAll<HTMLElement>('.card')];
+    const count = sec.querySelector<HTMLElement>('.seq__i')!;
+    const ROMAN = ['i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii', 'viii'];
+    const pinned = () => innerWidth >= 1100 && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // desktop: pin the strip and translate it with the scroll
+    let dist = 0;
+    const measure = () => {
+      if (!pinned()) { sec.style.removeProperty('--dist'); rail.style.transform = ''; sec.classList.remove('is-pinned'); return; }
+      sec.classList.add('is-pinned');
+      dist = Math.max(0, rail.scrollWidth - innerWidth);
+      sec.style.setProperty('--dist', `${dist}px`);
+      onScroll();
+    };
+    let ticking = false;
+    const onScroll = () => {
+      if (!pinned() || ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        ticking = false;
+        const p = Math.min(Math.max(-sec.getBoundingClientRect().top / Math.max(dist, 1), 0), 1);
+        rail.style.transform = `translate3d(${(-p * dist).toFixed(1)}px,0,0)`;
+      });
+    };
+    addEventListener('scroll', onScroll, { passive: true });
+    addEventListener('resize', measure);
+    new ResizeObserver(measure).observe(rail);
+    measure();
+
+    // phones and tablets: native swipe strip with buttons, arrow keys and a counter
+    const step = (dir: number) => {
+      const w = cards[0].getBoundingClientRect().width + parseFloat(getComputedStyle(track).columnGap || '0');
+      track.scrollBy({ left: dir * w, behavior: 'smooth' });
+    };
+    sec.querySelectorAll<HTMLButtonElement>('.seq__b').forEach((b) => b.addEventListener('click', () => step(+b.dataset.dir!)));
+    track.addEventListener('keydown', (e) => {
+      if (pinned()) return;
+      if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
+    });
+    track.addEventListener('scroll', () => {
+      const w = cards[0].getBoundingClientRect().width;
+      const i = Math.min(Math.round(track.scrollLeft / Math.max(w, 1)), cards.length - 1);
+      count.textContent = ROMAN[i];
+    }, { passive: true });
+  }
+</script>
+
+<style>
+  .seq { position: relative; background: var(--white); color: var(--ink); padding-block: 88px 72px; }
+  .seq__rail { display: grid; gap: 36px; }
+  .seq__intro { display: grid; gap: 20px; padding-inline: var(--margin); max-width: 40rem; }
+  .seq__ctl { display: flex; align-items: center; gap: 14px; margin-top: 6px; }
+  .seq__b {
+    display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%;
+    border: 1px solid var(--rule); background: var(--white); color: var(--ink); cursor: pointer;
+    transition: background-color 0.25s var(--ease), color 0.25s var(--ease), border-color 0.25s var(--ease);
+  }
+  .seq__b:hover { background: var(--blue); color: var(--white); border-color: var(--blue); }
+  .seq__count { min-width: 5.5em; text-align: center; color: var(--ink-2); }
+  .seq__i { font-family: var(--serif); font-style: italic; font-size: 1.25rem; color: var(--ink); }
+
+  .seq__track {
+    display: flex; gap: 14px; overflow-x: auto; overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory; scroll-padding-inline: var(--margin);
+    padding-inline: var(--margin); padding-bottom: 6px;
+    scrollbar-width: none;
+  }
+  .seq__track::-webkit-scrollbar { display: none; }
+  .seq__track:focus-visible { outline-offset: -2px; }
+  .card { flex: none; width: min(82vw, 400px); scroll-snap-align: start; display: grid; gap: 18px; align-content: start; min-width: 0; }
+  .card__img { border-radius: var(--r); background: var(--blue); overflow: hidden; aspect-ratio: 4 / 5; }
+  .card__img img { width: 100%; height: 100%; object-fit: cover; }
+  .card__body { display: grid; gap: 10px; padding-inline: 4px; }
+  .card__n { font-family: var(--serif); font-style: italic; font-size: 1.375rem; line-height: 1; color: var(--blue); }
+  .card__ins {
+    margin-top: 4px; padding: 12px 14px; border-radius: 14px; background: var(--mist); color: var(--ink);
+    display: grid; gap: 4px;
+  }
+  .card__ins span { font-weight: 600; color: var(--blue); }
+
+  @media (min-width: 1100px) {
+    .seq { padding: 0; }
+    .seq.is-pinned { height: calc(100svh + var(--dist, 0px)); }
+    .seq__pin { height: 100%; }
+    .seq.is-pinned .seq__pin { position: sticky; top: 0; height: 100svh; overflow: hidden; display: flex; align-items: center; }
+    .seq__rail {
+      display: flex; align-items: center; gap: 0;
+      padding-top: calc(var(--header-h) + 8px);
+      will-change: transform;
+    }
+    .seq:not(.is-pinned) .seq__rail { flex-direction: column; align-items: stretch; padding-block: 120px; gap: 48px; }
+    .seq__intro { flex: none; width: min(40vw, 560px); padding-left: var(--margin); padding-right: 64px; }
+    .seq__ctl { display: none; }
+    .seq__track {
+      overflow: visible; scroll-snap-type: none; padding-inline: 0 var(--margin); gap: 22px;
+    }
+    .seq:not(.is-pinned) .seq__track { overflow-x: auto; padding-left: var(--margin); }
+    .card {
+      --w: clamp(300px, min(25vw, calc((100svh - var(--header-h) - 300px) * 0.8)), 420px);
+      width: var(--w);
+    }
+  }
+</style>

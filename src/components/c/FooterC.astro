@@ -1,0 +1,41 @@
+---
+import Ph from '../Ph.astro';
+import { FACTS } from '../../lib/site';
+const year = new Date().getFullYear();
+---
+<footer class="fc on-blue">
+  <div class="wrap fc__grid">
+    <a class="fc__brand" href="#top" aria-label="Shearbase, back to top"><span>Shear</span><em>base</em></a>
+    <p class="small fc__about">Concrete foundations and wood framing for general contractors and developers in Los Angeles County.</p>
+    <nav class="fc__nav" aria-label="Footer">
+      <ul role="list">
+        <li><a href="#anatomy">Anatomy</a></li>
+        <li><a href="#sequence">Sequence</a></li>
+        <li><a href="#prequal">Credentials</a></li>
+        <li><a href="#bid">Request a bid</a></li>
+      </ul>
+    </nav>
+    <div class="fc__legal meta">
+      <span>CSLB <Ph v={FACTS.license} /></span>
+      <span>© {year} Shearbase</span>
+      <a href="#top">Back to top ↑</a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .fc { padding-block: 28px 32px; }
+  .fc__grid { display: grid; gap: 22px; border-top: 1px solid var(--on-blue-rule); padding-top: 32px; }
+  .fc__brand { font-family: var(--serif); font-size: 2.5rem; line-height: 1; text-decoration: none; }
+  .fc__brand em { font-style: italic; }
+  .fc__about { color: var(--on-blue-2); max-width: 32em; }
+  .fc__nav ul { display: flex; flex-wrap: wrap; gap: 8px 22px; }
+  .fc__nav a { text-decoration: none; font-weight: 500; }
+  .fc__nav a:hover { text-decoration: underline; }
+  .fc__legal { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; color: var(--on-blue-2); font-weight: 400; }
+  .fc__legal a, .fc__legal :global(.ph) { color: var(--on-blue); text-decoration: none; }
+  @media (min-width: 1100px) {
+    .fc__grid { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 48px; }
+    .fc__legal { grid-column: 1 / -1; justify-content: space-between; padding-top: 18px; border-top: 1px solid var(--on-blue-rule); }
+  }
+</style>

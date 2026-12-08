@@ -1,6 +1,6 @@
 """Subset the brand fonts (direction A, and direction B under public/fonts/b) to the glyphs the site uses and trim variable axes.
 
-Run: python3 scripts/subset-fonts.py
+Run: python3 scripts/subset-fonts.py [a|b|c]   (no argument: every direction)
 Output: public/fonts/*.woff2 (committed; rerun only when fonts or charset change).
 """
 import io
@@ -37,15 +37,28 @@ def build(src, dst, axes, subset_first=False):
     import os
     print(dst, os.path.getsize(dst), "bytes")
 
-build(f"{FS}/archivo/files/archivo-latin-wdth-normal.woff2", "public/fonts/archivo-var.woff2",
-      {"wght": (400, 720), "wdth": (100, 125)})
-build(f"{FS}/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2", "public/fonts/jetbrains-mono-500.woff2",
-      {"wght": 500})
+import os, sys
+FSS = "node_modules/@fontsource"
+want = sys.argv[1:] or ["a", "b", "c"]
 
-# Direction B: stencil display (heavy weights only), Geist text, Geist Mono labels.
-import os
-os.makedirs("public/fonts/b", exist_ok=True)
-build(f"{FS}/big-shoulders-stencil-display/files/big-shoulders-stencil-display-latin-wght-normal.woff2",
-      "public/fonts/b/stencil-var.woff2", {"wght": (500, 900)}, subset_first=True)
-build(f"{FS}/geist/files/geist-latin-wght-normal.woff2", "public/fonts/b/geist-var.woff2", {"wght": (400, 600)}, subset_first=True)
-build(f"{FS}/geist-mono/files/geist-mono-latin-wght-normal.woff2", "public/fonts/b/geist-mono-500.woff2", {"wght": 500}, subset_first=True)
+if "a" in want:
+    build(f"{FS}/archivo/files/archivo-latin-wdth-normal.woff2", "public/fonts/archivo-var.woff2",
+          {"wght": (400, 720), "wdth": (100, 125)})
+    build(f"{FS}/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2", "public/fonts/jetbrains-mono-500.woff2",
+          {"wght": 500})
+
+
+if "b" in want:
+    # Direction B: stencil display (heavy weights only), Geist text, Geist Mono labels.
+    os.makedirs("public/fonts/b", exist_ok=True)
+    build(f"{FS}/big-shoulders-stencil-display/files/big-shoulders-stencil-display-latin-wght-normal.woff2",
+          "public/fonts/b/stencil-var.woff2", {"wght": (500, 900)}, subset_first=True)
+    build(f"{FS}/geist/files/geist-latin-wght-normal.woff2", "public/fonts/b/geist-var.woff2", {"wght": (400, 600)}, subset_first=True)
+    build(f"{FS}/geist-mono/files/geist-mono-latin-wght-normal.woff2", "public/fonts/b/geist-mono-500.woff2", {"wght": 500}, subset_first=True)
+
+if "c" in want:
+    # Direction C: Instrument Serif (display, roman + italic) and Instrument Sans (text).
+    os.makedirs("public/fonts/c", exist_ok=True)
+    build(f"{FSS}/instrument-serif/files/instrument-serif-latin-400-normal.woff2", "public/fonts/c/serif.woff2", None)
+    build(f"{FSS}/instrument-serif/files/instrument-serif-latin-400-italic.woff2", "public/fonts/c/serif-italic.woff2", None)
+    build(f"{FS}/instrument-sans/files/instrument-sans-latin-wght-normal.woff2", "public/fonts/c/sans-var.woff2", {"wght": (400, 600)}, subset_first=True)

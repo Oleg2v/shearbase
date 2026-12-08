@@ -1,0 +1,286 @@
+---
+// Hero and anatomy share one sticky stage: the specimen stands between the words of the headline,
+// then, as the page scrolls, it settles beside the anatomy copy and comes apart into its layers.
+// Before the 3D loads (and without WebGL or with reduced motion) rendered stills stand in its place.
+const arrow = `<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>`;
+const down = `<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M4 9l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>`;
+const LAYERS = [
+  { k: 'A', t: 'Footing trench', d: 'Dug to the width and depth on the structural drawings.', trade: 'Concrete' },
+  { k: 'B', t: 'Rebar & vapor retarder', d: 'Footing steel and slab reinforcing on chairs, over the vapor retarder.', trade: 'Concrete' },
+  { k: 'C', t: 'Anchor bolts & hold-down anchors', d: 'Set in the forms before the pour, where the plans call them out.', trade: 'Concrete' },
+  { k: 'D', t: 'Footing & slab', d: 'Thickened edge and slab, poured around inspected steel and embeds.', trade: 'Concrete' },
+  { k: 'E', t: 'Sill plates & hold-downs', d: 'Pressure-treated sills over the anchor bolts, hold-downs on their rods.', trade: 'Framing' },
+  { k: 'F', t: 'Walls & shear walls', d: 'Studs at 16 inches on center, openings headed, sheathing edge-nailed.', trade: 'Framing' },
+  { k: 'G', t: 'Floor framing', d: 'Rim board, I-joists and subfloor sheathing.', trade: 'Framing' },
+  { k: 'H', t: 'Upper walls', d: 'Second-floor walls stacked on the same lines.', trade: 'Framing' },
+  { k: 'I', t: 'Rafters & roof sheathing', d: 'Rafters, gable-end framing and the roof sheathing over them.', trade: 'Framing' },
+];
+const groups = [
+  { name: 'Concrete', items: LAYERS.slice(0, 4) },
+  { name: 'Framing', items: LAYERS.slice(4) },
+];
+---
+<section class="show" aria-label="Foundation to frame">
+  <div class="show__stage" aria-hidden="true">
+    <canvas class="show__canvas"></canvas>
+    <div class="show__aslot"></div>
+    <div class="show__labels">
+      {LAYERS.map((l) => (
+        <div class="lab">
+          <span class="lab__ln"></span>
+          <span class="lab__dot">{l.k}</span>
+          <span class="lab__t"><b>{l.t}</b><small>{l.trade}</small></span>
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <div class="hero" id="top">
+    <p class="hero__kicker meta">Concrete foundations &amp; wood framing<span> · Los Angeles County</span></p>
+    <h1 class="hero__h1">
+      <span class="l1">Poured,</span>
+      <span class="l2"><em>then</em> <em>framed.</em></span>
+    </h1>
+    <figure class="hero__fig">
+      <div class="hero__slot">
+        <img
+          class="hero__poster"
+          src="/specimen/hero-560.webp"
+          srcset="/specimen/hero-560.webp 560w, /specimen/hero-960.webp 960w"
+          sizes="(min-width: 1100px) 480px, 62vw"
+          width="960"
+          height="1600"
+          fetchpriority="high"
+          alt="Cut-away model of a building corner: concrete footing and slab, two stories of wood framing with shear wall sheathing, and roof rafters"
+        />
+      </div>
+      <figcaption class="hero__cap meta">Fig. 1 — Corner of a two-story wood frame on a slab foundation, footing to roof.</figcaption>
+    </figure>
+    <div class="hero__foot">
+      <p class="lede">
+        Concrete foundations and wood framing for general contractors and developers in Los Angeles County:
+        from the footing trench to the roof sheathing, built by one subcontractor on one schedule.
+      </p>
+      <div class="hero__cta">
+        <a class="btn btn--light" href="#bid">Send plans for a bid <span class="btn__i" set:html={arrow} /></a>
+        <a class="btn btn--line" href="#anatomy">Take it apart <span set:html={down} /></a>
+      </div>
+    </div>
+  </div>
+
+  <div class="anat" id="anatomy">
+    <div class="anat__copy">
+      <h2 class="h2">Concrete below the sill. <em>Wood above&nbsp;it.</em></h2>
+      <p class="lede anat__lede">
+        With separate foundation and framing subs, this corner belongs to two companies: one sets the anchor bolts
+        and hold-down anchors, the other lands the frame on them. At Shearbase the same crew does both, so the sill
+        line is a detail inside one scope, not a handoff between two.
+      </p>
+      <p class="anat__legend meta"><span>A–D Concrete</span><span>E–I Framing</span><span>One subcontract</span></p>
+      <div class="anat__list">
+        {groups.map((g) => (
+          <div class="anat__group">
+            <h3 class="anat__gh meta">{g.name}</h3>
+            <ol role="list">
+              {g.items.map((l) => (
+                <li><span class="anat__k">{l.k}</span><b>{l.t}</b><span class="small">{l.d}</span></li>
+              ))}
+            </ol>
+          </div>
+        ))}
+      </div>
+    </div>
+    <figure class="anat__static">
+      <img src="/specimen/exploded-720.webp" width="720" height="1200" loading="lazy" decoding="async"
+        alt="The same corner taken apart into its layers, from the footing trench at the bottom to the roof at the top" />
+    </figure>
+  </div>
+</section>
+
+<script>
+  // Load the 3D on the first sign of a person (scroll, pointer, touch or key), not during page load.
+  const root = document.querySelector<HTMLElement>('.show');
+  const d = document.documentElement;
+  if (root && d.dataset.story === '3d') {
+    const ev = ['pointermove', 'pointerdown', 'wheel', 'touchstart', 'keydown', 'scroll'];
+    let started = false;
+    const go = () => {
+      if (started) return;
+      started = true;
+      ev.forEach((e) => removeEventListener(e, go));
+      import('../../scripts/specimen/main')
+        .then((m) => m.start(root))
+        .catch(() => { d.dataset.story = 'static'; });
+    };
+    ev.forEach((e) => addEventListener(e, go, { passive: true }));
+    if (scrollY > 40 || /[?&](poster|3d)\b/.test(location.search)) go();
+  }
+</script>
+
+<style>
+  .show { position: relative; background: var(--blue); color: var(--on-blue); }
+  .show__stage { position: sticky; top: 0; height: 100svh; z-index: 0; pointer-events: none; }
+  .show__canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.7s var(--ease); }
+  .show.is-live .show__canvas { opacity: 1; }
+  .show__aslot {
+    position: absolute; visibility: hidden;
+    top: calc(var(--header-h) + 24px); bottom: 20px; left: 16%; right: 16%;
+  }
+
+  /* callouts: a dot on the layer, a leader, the name in the column to the right */
+  .show__labels { position: absolute; inset: 0; opacity: var(--lab-o, 0); }
+  .lab { position: absolute; left: 0; top: 0; }
+  .lab__dot {
+    position: absolute; left: 0; top: 0;
+    transform: translate(calc(var(--ax, -99px) - 50%), calc(var(--ay, -99px) - 50%));
+    display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
+    background: var(--white); color: var(--blue);
+    font: 600 0.75rem/1 var(--sans);
+    box-shadow: 0 4px 14px -4px rgb(5 8 60 / 0.5);
+  }
+  .lab__ln, .lab__t { display: none; }
+
+  /* ——— Hero ——— */
+  .hero {
+    position: relative; z-index: 1; margin-top: -100svh;
+    display: grid; justify-items: center; text-align: center;
+    padding: calc(var(--header-h) + 28px) var(--margin) 40px;
+  }
+  .hero__kicker { color: var(--on-blue-2); }
+  .hero__kicker span { display: none; }
+  .hero__h1 {
+    font-family: var(--serif); font-weight: 400;
+    font-size: min(19.2vw, 6.25rem); line-height: 0.9; letter-spacing: -0.015em;
+    margin-top: 14px;
+  }
+  .hero__h1 span { display: block; white-space: nowrap; }
+  .hero__h1 em { font-style: italic; }
+  .hero__fig { margin-top: 18px; display: grid; justify-items: center; gap: 12px; }
+  .hero__slot { width: min(62vw, 340px); aspect-ratio: 3 / 5; }
+  .hero__poster { width: 100%; height: 100%; transition: opacity 0.6s var(--ease) 0.15s; }
+  .show.is-live .hero__poster { opacity: 0; }
+  .hero__cap { color: var(--on-blue-2); max-width: 30ch; font-weight: 400; }
+  .hero__foot { margin-top: 28px; display: grid; gap: 24px; justify-items: center; }
+  /* below 1100px the text under the model is a solid band: the model slides behind it, never under words */
+  @media (max-width: 1099.98px) {
+    .hero { padding-bottom: 0; }
+    .hero__fig { gap: 0; }
+    .hero__cap, .hero__foot {
+      position: relative; background: var(--blue);
+      width: calc(100% + 2 * var(--margin)); padding-inline: var(--margin);
+    }
+    .hero__cap { max-width: none; padding: 12px max(var(--margin), calc(50% - 16ch)) 0; }
+    .hero__foot { margin-top: 0; padding-top: 28px; padding-bottom: 48px; }
+  }
+  .hero__foot .lede { color: var(--on-blue); }
+  .hero__cta { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+
+  /* ——— Anatomy ——— */
+  .anat { position: relative; z-index: 1; height: 290svh; display: flex; flex-direction: column; justify-content: flex-end; }
+  .anat__copy {
+    background: var(--blue);
+    border-radius: 28px 28px 0 0;
+    padding: 36px var(--margin) 56px;
+    box-shadow: 0 -24px 48px -24px rgb(5 8 60 / 0.5);
+    display: grid; gap: 22px;
+  }
+  .anat__lede { color: var(--on-blue-2); }
+  .anat__legend { display: none; }
+  .anat__group { display: grid; gap: 10px; }
+  .anat__group + .anat__group { margin-top: 18px; }
+  .anat__gh { color: var(--on-blue-2); font-weight: 500; border-bottom: 1px solid var(--on-blue-rule); padding-bottom: 10px; }
+  .anat__list ol { display: grid; }
+  .anat__list li {
+    display: grid; grid-template-columns: 34px minmax(0, 1fr); column-gap: 12px; row-gap: 2px;
+    padding-block: 12px; border-bottom: 1px solid var(--on-blue-rule);
+  }
+  .anat__list b { font-family: var(--serif); font-weight: 400; font-size: 1.5rem; line-height: 1.1; }
+  .anat__list .small { grid-column: 2; color: var(--on-blue-2); }
+  .anat__k {
+    grid-row: span 2; display: grid; place-items: center; width: 26px; height: 26px; margin-top: 3px;
+    border-radius: 50%; background: var(--white); color: var(--blue); font: 600 0.75rem/1 var(--sans);
+  }
+  .anat__static { display: none; }
+
+  /* ——— Static story: stills in place of the live model ——— */
+  :global(html[data-story="static"]) .show__stage { display: none; }
+  :global(html[data-story="static"]) .hero { margin-top: 0; }
+  :global(html[data-story="static"]) .anat { height: auto; }
+  :global(html[data-story="static"]) .anat__copy { border-radius: 0; box-shadow: none; }
+  :global(html[data-story="static"]) .anat__static { display: grid; place-items: center; padding: 8px var(--margin) 48px; order: 2; }
+  :global(html[data-story="static"]) .anat__static img { width: min(70vw, 420px); }
+
+  @media (min-width: 720px) and (max-width: 1099.98px) {
+    .hero__kicker span { display: inline; }
+    .hero__h1 { font-size: min(14.5vw, 8.5rem); }
+    .hero__slot { width: min(46vw, 380px); }
+  }
+
+  @media (min-width: 1100px) {
+    .show__aslot { left: 37%; right: auto; width: 28%; top: calc(var(--header-h) + 36px); bottom: 28px; }
+    .show__labels { --col: 0px; }
+    .lab__ln {
+      display: block; position: absolute; left: 0; top: 0; height: 1px; width: var(--len, 0px);
+      background: rgb(255 255 255 / 0.6); transform-origin: 0 50%;
+      transform: translate(var(--ax), var(--ay)) rotate(var(--ang, 0rad));
+    }
+    .lab__dot { width: 22px; height: 22px; font-size: 0.6875rem; }
+    .lab__t {
+      display: grid; position: absolute; left: 0; top: 0; gap: 1px;
+      transform: translate(var(--lx), calc(var(--ly) - 50%));
+      white-space: nowrap;
+    }
+    .lab__t b { font-family: var(--serif); font-weight: 400; font-size: 1.375rem; line-height: 1.1; }
+    .lab__t small { font-size: 0.8125rem; color: var(--on-blue-2); font-weight: 500; }
+
+    .hero {
+      --slot-h: calc(max(100svh, 720px) - var(--header-h) - 64px);
+      --slot-w: calc(var(--slot-h) * 0.6);
+      --hs: min(10.4vw, calc((50vw - var(--slot-w) / 2 - var(--margin) - 32px) / 2.95));
+      display: block; text-align: left;
+      height: max(100svh, 720px);
+      padding: 0;
+    }
+    .hero__kicker { position: absolute; left: var(--margin); top: calc(var(--header-h) + 34px); }
+    .hero__kicker span { display: inline; }
+    .hero__h1 { position: absolute; inset: 0; margin: 0; font-size: var(--hs); line-height: 0.88; pointer-events: none; }
+    .hero__h1 .l1 { position: absolute; left: var(--margin); top: 22%; }
+    .hero__h1 .l2 { position: absolute; right: var(--margin); top: 43%; text-align: right; }
+    .hero__h1 .l2 em { display: block; }
+    .hero__fig { position: absolute; inset: 0; margin: 0; display: block; pointer-events: none; }
+    .hero__slot {
+      position: absolute; left: 50%; top: calc(var(--header-h) + 36px);
+      width: var(--slot-w); height: var(--slot-h); transform: translateX(-50%);
+    }
+    .hero__cap {
+      position: absolute; right: var(--margin); top: calc(var(--header-h) + 34px);
+      text-align: right; max-width: 24ch;
+    }
+    .hero__foot {
+      position: absolute; left: var(--margin); right: var(--margin); bottom: 36px;
+      margin: 0; display: flex; justify-content: space-between; align-items: flex-end; gap: 32px;
+    }
+    .hero__foot .lede { max-width: calc(50vw - var(--slot-w) / 2 - var(--margin) - 40px); font-size: 1.125rem; }
+    .hero__cta { flex-direction: column; align-items: flex-end; }
+
+    .anat { height: 250svh; justify-content: flex-start; }
+    .anat__copy {
+      position: sticky; top: calc(var(--header-h) + 44px);
+      width: calc(37% - var(--margin) - 48px); margin-left: var(--margin);
+      margin-top: 18svh;
+      padding: 0; background: none; box-shadow: none; border-radius: 0;
+      gap: 26px;
+    }
+    .anat__copy .h2 { font-size: clamp(3rem, 1rem + 3.6vw, 5.25rem); }
+    .anat__legend { display: flex; flex-wrap: wrap; gap: 8px; }
+    .anat__legend span { border: 1px solid var(--on-blue-rule); border-radius: 999px; padding: 6px 12px; }
+    /* on desktop the callouts carry the names: keep the list for screen readers only */
+    .anat__list {
+      position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+    }
+    :global(html[data-story="static"]) .anat { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; padding-block: 120px; }
+    :global(html[data-story="static"]) .anat__copy { position: static; width: auto; margin: 0 0 0 var(--margin); }
+    :global(html[data-story="static"]) .anat__list { position: static !important; width: auto; height: auto; clip: auto; white-space: normal; overflow: visible; }
+    :global(html[data-story="static"]) .anat__static { padding: 0; }
+  }
+</style>
