@@ -1,39 +1,83 @@
 ---
-// The close: one line of display type, one button, the contact facts.
+// The close: a dark card on paper. The headline sits on the level line, the contact facts below it.
 import Ph from '../Ph.astro';
 import { FACTS } from '../../lib/site';
 const arrow = `<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>`;
 ---
-<section class="bid on-blue" id="bid" aria-labelledby="bid-h">
+<section class="bd" id="bid" aria-labelledby="bd-h">
   <div class="wrap">
-    <h2 class="bid__h rv" id="bid-h"><span>Send the <em>plans.</em></span></h2>
-    <div class="bid__row">
-      <p class="lede rv">Concrete and framing bid together, as one subcontract. Structural drawings are enough to start.</p>
-      <a class="btn btn--light rv" href="#bid">Send plans for a bid <span class="btn__i" set:html={arrow} /></a>
+    <div class="bd__card ink">
+      <div class="bd__glow" aria-hidden="true"></div>
+      <p class="label kicker rv"><span class="dot"></span>06 — Bid</p>
+      <div class="bd__lvl">
+        <h2 class="bd__h rv" id="bd-h">Send the <em>plans.</em></h2>
+        <div class="bd__line" aria-hidden="true"><span class="label">±0'-0"</span></div>
+      </div>
+      <div class="bd__row">
+        <p class="lede rv">Concrete and framing bid together, as one subcontract. Structural drawings are enough to start.</p>
+        <div class="bd__cta rv">
+          <a class="btn btn--cream" href="#bid">Send plans for a bid <span set:html={arrow} /></a>
+          <span class="bd__to"><span class="label">to</span> <Ph v={FACTS.email} /></span>
+        </div>
+      </div>
+      <dl class="bd__facts">
+        <div class="rv"><dt class="label">Bids</dt><dd><Ph v={FACTS.email} /></dd></div>
+        <div class="rv"><dt class="label">Phone</dt><dd><Ph v={FACTS.phone} /></dd></div>
+        <div class="rv"><dt class="label">Turnaround</dt><dd><Ph v={FACTS.bidTurnaround} /></dd></div>
+        <div class="rv"><dt class="label">Area</dt><dd>{FACTS.serviceArea}</dd></div>
+      </dl>
     </div>
-    <dl class="bid__facts">
-      <div class="rv"><dt class="meta">Bids</dt><dd><Ph v={FACTS.email} /></dd></div>
-      <div class="rv"><dt class="meta">Phone</dt><dd><Ph v={FACTS.phone} /></dd></div>
-      <div class="rv"><dt class="meta">Turnaround</dt><dd><Ph v={FACTS.bidTurnaround} /></dd></div>
-      <div class="rv"><dt class="meta">Area</dt><dd>{FACTS.serviceArea}</dd></div>
-    </dl>
   </div>
 </section>
 
 <style>
-  .bid { padding-block: 96px 64px; }
-  .bid .wrap { container-type: inline-size; }
-  .bid__h { font-family: var(--serif); font-weight: 400; line-height: 0.92; letter-spacing: -0.02em; }
-  .bid__h span { display: block; white-space: nowrap; font-size: calc(100cqi / 5.3); }
-  .bid__h em { font-style: italic; }
-  .bid__row { display: grid; gap: 24px; justify-items: start; margin-top: 36px; }
-  .bid__facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; margin-top: 64px; border-top: 1px solid var(--on-blue-rule); }
-  .bid__facts div { display: grid; gap: 6px; padding-block: 18px; border-bottom: 1px solid var(--on-blue-rule); }
-  .bid__facts dt { color: var(--on-blue-2); }
-  .bid__facts dd { font-family: var(--serif); font-size: 1.5rem; line-height: 1.15; }
+  .bd { padding-block: 0 16px; }
+  .bd .wrap { padding-inline: 10px; }
+  .bd__card {
+    position: relative; isolation: isolate; overflow: hidden;
+    display: grid; gap: 28px; padding: 28px 20px 24px; border-radius: 28px;
+  }
+  .bd__glow {
+    position: absolute; inset: auto -20% -55% 10%; height: 110%; z-index: -1; pointer-events: none;
+    background: radial-gradient(50% 50% at 60% 50%, rgb(255 106 43 / 0.5), rgb(156 52 20 / 0.18) 55%, transparent 75%);
+    filter: blur(20px);
+  }
+  .bd__lvl { position: relative; padding-bottom: 6px; }
+  .bd__h {
+    font-weight: 500; font-size: clamp(3.75rem, 1.2rem + 11vw, 12rem); line-height: 0.88; letter-spacing: -0.05em;
+  }
+  .bd__h em {
+    font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -0.02em; font-size: 1.04em;
+    background: var(--ember); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: 0.08em;
+  }
+  /* the level line the headline sits on */
+  .bd__line {
+    position: relative; height: 1px; margin-top: 8px;
+    background: linear-gradient(90deg, var(--laser) 0 70%, rgb(255 91 36 / 0));
+    box-shadow: 0 0 12px 1px rgb(255 91 36 / 0.55);
+    transform-origin: 0 50%;
+  }
+  .bd__line .label { position: absolute; right: 0; top: 10px; color: var(--laser); letter-spacing: 0.06em; }
+  html.rv-on .bd__line { transform: scaleX(0); transition: transform 1.6s var(--ease) 0.3s; }
+  html.rv-on .bd__h.is-in + .bd__line { transform: none; }
+  .bd__row { display: grid; gap: 24px; justify-items: start; }
+  .bd__cta { display: grid; gap: 12px; justify-items: start; }
+  .bd__to { display: inline-flex; align-items: center; gap: 10px; color: var(--on-ink-2); }
+  .bd__to :global(.ph) { color: var(--on-ink); }
+  .bd__facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; margin-top: 12px; border-top: 1px solid var(--line-ink); }
+  .bd__facts div { display: grid; gap: 8px; padding-block: 18px; border-bottom: 1px solid var(--line-ink); }
+  .bd__facts dd { font-size: 1.0625rem; }
+  .bd__facts dd :global(.ph) { color: var(--amber); }
+  @media (min-width: 760px) {
+    .bd .wrap { padding-inline: var(--margin); }
+    .bd__card { padding: 40px 40px 32px; border-radius: 36px; }
+  }
   @media (min-width: 1100px) {
-    .bid { padding-block: 150px 80px; }
-    .bid__row { grid-template-columns: minmax(0, 1fr) auto; align-items: end; margin-top: 48px; }
-    .bid__facts { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 96px; }
+    .bd { padding-bottom: 24px; }
+    .bd__card { padding: 56px 64px 40px; gap: 40px; border-radius: 44px; }
+    .bd__row { grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 48px; }
+    .bd__cta { justify-items: end; }
+    .bd__facts { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 40px; }
+    .bd__facts div { border-bottom: 0; }
   }
 </style>

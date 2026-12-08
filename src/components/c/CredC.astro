@@ -1,5 +1,5 @@
 ---
-// Credentials a GC checks at prequalification. Unconfirmed facts render as dashed placeholders.
+// Credentials a GC checks at prequalification, as a ledger. Unconfirmed facts render as dashed placeholders.
 import Ph from '../Ph.astro';
 import { FACTS } from '../../lib/site';
 const arrow = `<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>`;
@@ -13,17 +13,21 @@ const ROWS = [
   { k: 'Service area', v: FACTS.serviceArea },
 ];
 ---
-<section class="cred" id="prequal" aria-labelledby="cred-h">
-  <div class="wrap cred__grid">
-    <div class="cred__head">
-      <h2 class="h2 rv" id="cred-h">Credentials, <em>on&nbsp;file.</em></h2>
-      <p class="lede muted rv">License, insurance and turnaround: the first things a general contractor checks before a subcontractor goes on the bid list.</p>
-      <a class="btn btn--blue rv" href="#bid">Request the prequal package <span class="btn__i" set:html={arrow} /></a>
+<section class="cr ink" id="prequal" aria-labelledby="cr-h">
+  <div class="wrap cr__grid">
+    <div class="cr__head">
+      <p class="label kicker rv"><span class="dot"></span>04 — Credentials</p>
+      <h2 class="h2 rv" id="cr-h">Credentials, <br /><em>on&nbsp;file.</em></h2>
+      <p class="lede rv">
+        License, insurance and turnaround: the first things a general contractor checks before a subcontractor
+        goes on the bid list. The package goes out on request.
+      </p>
+      <a class="btn btn--cream rv" href="#bid">Request the prequal package <span set:html={arrow} /></a>
     </div>
-    <dl class="cred__list">
-      {ROWS.map((r) => (
-        <div class="cred__row rv">
-          <dt class="meta">{r.k}</dt>
+    <dl class="cr__list">
+      {ROWS.map((r, i) => (
+        <div class="cr__row rv">
+          <dt><span class="label cr__i">0{i + 1}</span><span class="cr__k">{r.k}</span></dt>
           <dd><Ph v={r.v} /></dd>
         </div>
       ))}
@@ -32,20 +36,34 @@ const ROWS = [
 </section>
 
 <style>
-  .cred { background: var(--white); color: var(--ink); padding-block: 96px 104px; border-top: 1px solid var(--rule); }
-  .cred__grid { display: grid; gap: 48px; }
-  .cred__head { display: grid; gap: 22px; justify-items: start; align-content: start; }
-  .cred__list { display: grid; border-top: 1px solid var(--ink); }
-  .cred__row {
-    display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 16px;
-    padding-block: 20px; border-bottom: 1px solid var(--rule);
+  .cr { padding-block: 96px 104px; border-radius: 28px 28px 0 0; }
+  .cr__grid { display: grid; gap: 56px; }
+  .cr__head { display: grid; gap: 22px; justify-items: start; align-content: start; }
+  .cr__head .btn { margin-top: 10px; }
+  .cr__list { display: grid; border-top: 1px solid var(--line-ink); }
+  .cr__row {
+    position: relative; display: grid; gap: 10px; padding-block: 22px 20px;
+    border-bottom: 1px solid var(--line-ink);
   }
-  .cred__row dt { color: var(--ink-2); }
-  .cred__row dd { font-family: var(--serif); font-size: clamp(1.5rem, 1.2rem + 1vw, 2.25rem); line-height: 1.1; text-align: right; }
-  .cred__row :global(.ph) { color: var(--blue); }
+  /* the level line: runs across the row under the pointer */
+  .cr__row::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px;
+    background: linear-gradient(90deg, var(--laser), rgb(255 91 36 / 0));
+    transform: scaleX(0); transform-origin: 0 50%; transition: transform 0.8s var(--ease);
+  }
+  .cr__row:hover::after { transform: scaleX(1); }
+  .cr__row dt { display: flex; align-items: baseline; gap: 14px; }
+  .cr__i { min-width: 2ch; }
+  .cr__k { font-size: clamp(1.625rem, 1.2rem + 1.6vw, 2.75rem); font-weight: 500; letter-spacing: -0.035em; line-height: 1.05; }
+  .cr__row dd { font-size: 1.125rem; color: var(--on-ink); }
+  .cr__row dd :global(.ph) { color: var(--amber); font-size: 0.8125rem; }
+  @media (min-width: 760px) {
+    .cr__row { grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 24px; padding-block: 26px 24px; }
+    .cr__row dd { text-align: right; }
+  }
   @media (min-width: 1100px) {
-    .cred { padding-block: 140px; }
-    .cred__grid { grid-template-columns: 5fr 7fr; gap: 72px; align-items: start; }
-    .cred__head { position: sticky; top: calc(var(--header-h) + 40px); }
+    .cr { padding-block: 144px; border-radius: 40px 40px 0 0; }
+    .cr__grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 80px; align-items: start; }
+    .cr__head { position: sticky; top: calc(var(--header-h) + 40px); }
   }
 </style>

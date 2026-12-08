@@ -1,0 +1,51 @@
+---
+// The argument in one line, then the four things a GC gets from one subcontract.
+const PILLARS = [
+  { t: 'One subcontract', d: 'Foundation and framing under one subcontract, with one schedule and one point of contact.' },
+  { t: 'Bid from the structural set', d: 'Structural drawings are enough to start. Concrete and framing are bid together.' },
+  { t: 'Three inspections, planned', d: 'The foundation before the pour, shear wall nailing before cover, and the frame.' },
+  { t: 'Los Angeles County', d: 'Projects inspected by LADBS or LA County Building & Safety.' },
+];
+---
+<section class="intro" aria-labelledby="intro-h">
+  <div class="wrap">
+    <div class="shead">
+      <p class="label kicker rv"><span class="dot"></span>Foundation to frame</p>
+      <h2 class="h2 rv" id="intro-h">Concrete below the sill. <br /><em>Wood above it.</em></h2>
+      <p class="lede rv">
+        With separate foundation and framing subs, the sill line belongs to two companies: one sets the anchor bolts
+        and hold-down anchors, the other lands the frame on them. At Shearbase the same crew does both, so it is a
+        detail inside one scope, not a handoff between two.
+      </p>
+    </div>
+    <ul class="pillars" role="list">
+      {PILLARS.map((p, i) => (
+        <li class="rv" style={`--d:${i * 70}ms`}>
+          <p class="label">0{i + 1}</p>
+          <h3 class="pillars__t">{p.t}</h3>
+          <p class="small muted">{p.d}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .intro { padding-block: 96px 88px; }
+  .pillars { display: grid; margin-top: 64px; border-top: 1px solid var(--line); }
+  .pillars li { display: grid; gap: 8px; padding: 24px 0 26px; border-bottom: 1px solid var(--line); transition-delay: var(--d); }
+  .pillars__t { font-size: 1.1875rem; font-weight: 500; letter-spacing: -0.015em; line-height: 1.2; margin-top: 6px; }
+  @media (min-width: 720px) {
+    .pillars { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pillars li:nth-child(odd) { padding-right: 28px; border-right: 1px solid var(--line); }
+    .pillars li:nth-child(even) { padding-left: 28px; }
+  }
+  @media (min-width: 1100px) {
+    .intro { padding-block: 152px 128px; }
+    .pillars { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 88px; border-bottom: 1px solid var(--line); }
+    .pillars li { padding: 32px 28px 36px; border-bottom: 0; border-right: 1px solid var(--line); }
+    .pillars li:first-child { padding-left: 0; }
+    .pillars li:last-child { border-right: 0; padding-right: 0; }
+    .pillars li:nth-child(even) { padding-left: 28px; }
+  }
+</style>

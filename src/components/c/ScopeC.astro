@@ -1,0 +1,158 @@
+---
+// Scope: the nine layers as drawing-set cards, concrete first, then framing. Each card letters its layer
+// (A–I, the same letters as the build order) and marks the member that matters in its trade's color.
+import { SCOPE_CARDS, PREQUAL_ART } from '../../lib/drawings';
+const arrow = `<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>`;
+const groups = [
+  { id: 'concrete', name: 'Concrete', meta: 'Footings · Slabs · Embeds', cards: SCOPE_CARDS.filter((c) => c.trade === 'c') },
+  { id: 'framing', name: 'Framing', meta: 'Sills · Walls · Floors · Roofs', cards: SCOPE_CARDS.filter((c) => c.trade === 'f') },
+];
+---
+<section class="scope" id="scope" aria-labelledby="scope-h">
+  <svg class="defs" width="0" height="0" aria-hidden="true">
+    <defs>
+      <pattern id="cs-soil" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <line x1="0" y1="0" x2="0" y2="6" stroke="#111214" stroke-opacity=".16" stroke-width=".8" />
+      </pattern>
+      <pattern id="cs-conc" width="10" height="10" patternUnits="userSpaceOnUse">
+        <circle cx="2" cy="3" r=".7" fill="#111214" fill-opacity=".32" />
+        <circle cx="7.5" cy="7.5" r=".5" fill="#111214" fill-opacity=".26" />
+        <path d="M5.5 1.2l1.5 2.4h-3Z" fill="none" stroke="#111214" stroke-opacity=".24" stroke-width=".55" />
+      </pattern>
+      <pattern id="cs-sheath" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)">
+        <line x1="0" y1="0" x2="0" y2="5" stroke="#b8742c" stroke-opacity=".22" stroke-width=".7" />
+      </pattern>
+    </defs>
+  </svg>
+  <div class="wrap">
+    <div class="shead">
+      <p class="label kicker rv"><span class="dot"></span>01 — Scope</p>
+      <h2 class="h2 rv" id="scope-h">Nine layers. <br /><em>One crew.</em></h2>
+      <p class="lede rv">
+        Slab-on-grade and raised concrete foundations, and Type V wood framing above them: every layer from the
+        footing trench to the roof sheathing, under one subcontract.
+      </p>
+    </div>
+
+    {groups.map((g) => (
+      <div class={`scope__g scope__g--${g.id}`}>
+        <div class="scope__gh rv">
+          <h3 class="scope__gt">{g.name}</h3>
+          <p class="label">{g.meta}</p>
+        </div>
+        <ul class="cards" role="list">
+          {g.cards.map((c, i) => (
+            <li class={`cd cd--${c.trade} rv`} style={`--d:${(i % 4) * 60}ms`}>
+              <div class="cd__top">
+                <span class="label cd__k">{c.k}</span>
+                <span class="chip"><i></i>{c.chip}</span>
+              </div>
+              <div class="cd__art" set:html={c.art} />
+              <h4 class="h3 cd__t">{c.t}</h4>
+              <p class="small muted">{c.d}</p>
+            </li>
+          ))}
+          {g.id === 'framing' && (
+            <li class="cd cd--wide rv" style="--d:120ms">
+              <div class="cd__top">
+                <span class="label cd__k">Prequal</span>
+                <span class="chip chip--plain"><i></i>On request</span>
+              </div>
+              <div class="cd__wide">
+                <div class="cd__copy">
+                  <h4 class="cd__big">The prequal <em>package.</em></h4>
+                  <p class="small muted">License, insurance and turnaround: the first things a general contractor checks before a subcontractor goes on the bid list. Sent on request.</p>
+                  <a class="link-arrow" href="#prequal">See what is in it <span set:html={arrow} /></a>
+                </div>
+                <div class="cd__art cd__art--wide" set:html={PREQUAL_ART} />
+              </div>
+            </li>
+          )}
+        </ul>
+      </div>
+    ))}
+  </div>
+</section>
+
+<style>
+  .scope { padding-block: 24px 112px; }
+  .defs { position: absolute; }
+  .scope__g { margin-top: 72px; }
+  .scope__gh { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+  .scope__gt { font-size: 1.625rem; font-weight: 500; letter-spacing: -0.025em; }
+  .scope__gh .label { display: none; }
+  .cards { display: grid; gap: 12px; margin-top: 16px; }
+
+  .cd {
+    --tc: var(--chalk);
+    position: relative; display: grid; align-content: start; gap: 8px;
+    padding: 18px 20px 24px; border-radius: var(--r);
+    background: var(--card); border: 1px solid var(--line);
+    transition: border-color 0.4s var(--ease), box-shadow 0.4s var(--ease), opacity 0.9s var(--ease), transform 1.1s var(--ease);
+    transition-delay: 0s, 0s, var(--d), var(--d);
+  }
+  .cd--f { --tc: #e8892f; }
+  .cd:hover { border-color: rgb(17 18 20 / 0.24); box-shadow: 0 18px 40px -28px rgb(17 18 20 / 0.35); }
+  .cd__top { display: flex; justify-content: space-between; align-items: center; }
+  .cd__k { color: var(--text); }
+  .chip {
+    display: inline-flex; align-items: center; gap: 7px;
+    font: 400 0.6875rem/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--tc);
+  }
+  .chip i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .chip--plain { color: var(--text-2); }
+  .chip--plain i { background: linear-gradient(180deg, var(--amber) 0 50%, var(--chalk) 50% 100%); }
+
+  .cd__art { color: var(--text); margin: 6px -4px 10px; }
+  .cd__art :global(svg) { width: 100%; height: auto; overflow: visible; }
+  .cd__t { margin-top: 4px; }
+
+  /* drawing styles */
+  .cd__art :global(.o) { fill: none; stroke: #1b1d21; stroke-width: 0.9; stroke-linejoin: round; }
+  .cd__art :global(.w) { fill: #f3e6d2; }
+  .cd__art :global(.w.o) { fill: #f3e6d2; }
+  .cd__art :global(.osb) { fill: #ecd6b3; }
+  .cd__art :global(.t) { fill: none; stroke: #1b1d21; stroke-opacity: 0.45; stroke-width: 0.7; }
+  .cd__art :global(.d) { fill: none; stroke: #1b1d21; stroke-opacity: 0.4; stroke-width: 0.7; stroke-dasharray: 3 3; }
+  .cd__art :global(.hs) { fill: url(#cs-soil); }
+  .cd__art :global(.hc) { fill: url(#cs-conc); }
+  .cd__art :global(.hc.o) { fill: url(#cs-conc); }
+  .cd__art :global(.sh) { fill: url(#cs-sheath); stroke: #1b1d21; stroke-width: 0.9; }
+  .cd__art :global(.a) { fill: none; stroke: var(--tc); stroke-width: 1.6; stroke-linecap: round; }
+  .cd__art :global(.a2) { fill: none; stroke: var(--chalk); stroke-width: 1.4; }
+  .cd__art :global(.a3) { fill: #f0c48d; stroke: #1b1d21; stroke-width: 0.9; }
+  .cd__art :global(.a3l) { fill: none; stroke: #e8892f; stroke-width: 3; stroke-linejoin: round; }
+  .cd__art :global(.af) { fill: #c4562b; }
+  .cd--f .cd__art :global(.af) { fill: #e8892f; }
+  .cd__art :global(.nl) { fill: #1b1d21; }
+  .cd__art :global(.sp) { stroke-width: 4; stroke-linecap: butt; }
+  .cd__art :global(.pg) { fill: #fbfaf7; stroke: #1b1d21; stroke-width: 0.9; }
+  .cd__art :global(.dim path) { fill: none; stroke: #1b1d21; stroke-opacity: 0.55; stroke-width: 0.6; }
+  .cd__art :global(.dim text), .cd__art :global(.tx) {
+    font: 400 7.5px var(--mono); letter-spacing: 0.06em; fill: #565a62;
+    paint-order: stroke; stroke: var(--card); stroke-width: 3px; stroke-linejoin: round;
+  }
+
+  /* the wide card: the prequal package */
+  .cd--wide { background: linear-gradient(120deg, #fbfaf7 0%, #f6efe6 55%, #eaf0fb 100%); }
+  .cd__wide { display: grid; gap: 18px; }
+  .cd__copy { display: grid; gap: 14px; align-content: end; justify-items: start; }
+  .cd__big { font-size: clamp(1.75rem, 1.3rem + 1.4vw, 2.5rem); font-weight: 500; letter-spacing: -0.03em; line-height: 1.02; }
+  .cd__big em { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 1.05em; letter-spacing: -0.01em; }
+  .cd__copy .small { max-width: 34em; }
+  .cd__art--wide { max-width: 260px; justify-self: center; margin: 0; }
+
+  @media (min-width: 720px) {
+    .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .scope__gh .label { display: block; }
+    .cd--wide { grid-column: 1 / -1; }
+    .cd__wide { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: end; }
+  }
+  @media (min-width: 1100px) {
+    .scope { padding-block: 40px 160px; }
+    .scope__g { margin-top: 96px; }
+    .cards { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .cd { padding: 20px 22px 26px; min-height: 380px; }
+    .cd--wide { grid-column: span 3; }
+  }
+</style>

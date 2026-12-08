@@ -1,0 +1,346 @@
+---
+// Hero: the headline on the left, and on the right an instrument: a typical wall section next to a leveling
+// rod. A laser line steps from the bottom of the footing to the roof, the readout gives each elevation
+// as a drawing would letter it, and the member it lands on lights up in its trade's color (concrete blue,
+// framing amber). Behind it all, the contours of an unbuilt lot drift slowly.
+import Ph from '../Ph.astro';
+import { FACTS } from '../../lib/site';
+import { PARTS, STOPS, VIEW, ROD, RODTICKS, BEAM, PITCH, py } from '../../lib/section';
+
+const arrow = `<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>`;
+const START = 3; // first-floor walls
+const s0 = STOPS[START];
+const SCOPE = ['Footings', 'Slabs on grade', 'Raised foundations', 'Anchor bolts', 'Hold-downs', 'Sill plates', 'Wall framing', 'Shear walls', 'Floor framing', 'Roof framing', 'Roof sheathing'];
+const DRAWN = new Set(['grade', 'edge', 'vapor', 'bolt', 'wood', 'stud', 'sheath', 'gyp', 'web', 'cutline']);
+const yOf = (i: number) => (STOPS[i] as { y: number }).y;
+const beamY = (i: number) => py(yOf(i));
+const stopsTop = [...STOPS.keys()].reverse();
+const pitchDeg = (-PITCH * 180) / Math.PI;
+---
+<section class="hero ink" id="top" aria-labelledby="hero-h">
+  <canvas class="hero__gl" aria-hidden="true"></canvas>
+  <div class="wrap hero__grid">
+    <div class="hero__copy">
+      <p class="label kicker"><span class="dot"></span>Concrete + framing · Los Angeles County</p>
+      <h1 class="display hero__h" id="hero-h">Foundations <br />&amp; framing, <br /><em>footing to ridge.</em></h1>
+      <p class="lede hero__lede">
+        Concrete foundations and wood framing for general contractors and developers in Los Angeles County:
+        from the footing trench to the roof sheathing, built by one subcontractor on one schedule.
+      </p>
+      <div class="hero__cta">
+        <a class="btn btn--cream" href="#bid">Request a bid <span set:html={arrow} /></a>
+        <a class="btn btn--ghost" href="#sequence">See the sequence</a>
+      </div>
+      <ul class="hero__facts label" role="list">
+        <li><span class="dot"></span>One subcontract, foundation + frame</li>
+        <li>CSLB <Ph v={FACTS.license} /></li>
+        <li>Bids in <Ph v={FACTS.bidTurnaround} /></li>
+        <li>GL <Ph v={FACTS.glLimits} /></li>
+      </ul>
+    </div>
+
+    <figure class="ins" data-k={s0.k} aria-labelledby="ins-cap">
+      <i class="ins__crop" aria-hidden="true"></i>
+      <div class="ins__draw">
+        <svg viewBox={`0 0 ${VIEW.w} ${VIEW.h}`} role="img" aria-label="Typical wall section: concrete footing and slab, sill plate on an anchor bolt, two stories of wall framing on an I-joist floor, and a rafter at a 4 in 12 pitch, beside a leveling rod">
+          <defs>
+            <pattern id="h-soil" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <line x1="0" y1="0" x2="0" y2="7" stroke="currentColor" stroke-opacity=".16" stroke-width="1" />
+            </pattern>
+            <pattern id="h-conc" width="11" height="11" patternUnits="userSpaceOnUse">
+              <circle cx="2" cy="3" r=".7" fill="currentColor" fill-opacity=".38" />
+              <circle cx="8" cy="8" r=".55" fill="currentColor" fill-opacity=".3" />
+              <path d="M6 1.5l1.6 2.6h-3.2Z" fill="none" stroke="currentColor" stroke-opacity=".28" stroke-width=".6" />
+            </pattern>
+            <clipPath id="beam-clip"><rect x={BEAM.x0} y="0" width={VIEW.w - BEAM.x0} height={VIEW.h} /></clipPath>
+          </defs>
+          <g class="rod">
+            <rect x={ROD.x0} y={ROD.top} width={ROD.x1 - ROD.x0} height={ROD.bottom - ROD.top} />
+            {RODTICKS.map((t) => (
+              <>
+                <line x1={t.major ? ROD.x0 : ROD.x0 + 5} x2={ROD.x1} y1={t.y} y2={t.y} />
+                {t.n && <text x={ROD.x0 - 6} y={t.y + 3}>{t.n}</text>}
+              </>
+            ))}
+          </g>
+          <g class="dwg">
+            {PARTS.map((p, i) => (
+              <path class={`p ${p.cls}${DRAWN.has(p.cls) ? ' dr' : ''}`} data-k={p.k} d={p.d} pathLength={DRAWN.has(p.cls) ? 1 : undefined} style={`--i:${i}`} />
+            ))}
+          </g>
+          <g class="mark" style={`--y:${beamY(START)}px`}>
+            <path d={`M${ROD.x1 + 1} 0l7 -4.5v9Z`} />
+          </g>
+          <g clip-path="url(#beam-clip)">
+            <g class="beam" style={`--y:${beamY(START)}px;--a:0deg;--ox:${BEAM.pivotX}px`} data-pitch={pitchDeg.toFixed(2)} data-px={BEAM.pivotX} data-py={BEAM.pivotY}>
+              <line class="beam__glow" x1={BEAM.x0 - 400} x2={BEAM.x1 + 400} y1="0" y2="0" />
+              <line class="beam__core" x1={BEAM.x0 - 400} x2={BEAM.x1 + 400} y1="0" y2="0" />
+            </g>
+          </g>
+        </svg>
+      </div>
+      <div class="ins__side">
+        <p class="label ins__h">Section A–A <span>· typical</span></p>
+        <div class="ro" aria-live="polite">
+          <p class="label ro__tag">{s0.tag}</p>
+          <p class="ro__v">
+            <span class="ro__s">{'sign' in s0 ? s0.sign : ''}</span><span class="ro__ft">{'ft' in s0 ? s0.ft : ''}</span><span class="ro__u">'</span><span class="ro__d">-</span><span class="ro__in">{'inch' in s0 ? s0.inch : ''}</span><span class="ro__f">{'frac' in s0 && s0.frac ? <><sup>{s0.frac.split('/')[0]}</sup>/<sub>{s0.frac.split('/')[1]}</sub></> : null}</span><span class="ro__u">"</span>
+          </p>
+          <p class="ro__n"><span class="ro__name">{s0.name}</span> · <span class="ro__trade">{s0.trade}</span></p>
+        </div>
+        <ol class="ins__stops" role="list">
+          {stopsTop.map((i) => {
+            const s = STOPS[i];
+            return (
+              <li>
+                <button type="button" class={`stop${i === START ? ' is-on' : ''}`} aria-pressed={i === START ? 'true' : 'false'}
+                  data-i={i} data-k={s.k} data-y={beamY(i)} data-tag={s.tag} data-name={s.name} data-trade={s.trade}
+                  data-sign={'sign' in s ? s.sign : ''} data-ft={'ft' in s ? s.ft : ''} data-in={'inch' in s ? s.inch : ''}
+                  data-frac={'frac' in s ? s.frac : ''} data-pitch={'pitch' in s ? s.pitch : ''}>
+                  <span class={`stop__t ${s.trade === 'Concrete' ? 'is-c' : 'is-f'}`}></span>{s.short}
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+        <figcaption class="ins__note label" id="ins-cap">Typical section, for illustration. The structural set governs.</figcaption>
+      </div>
+    </figure>
+  </div>
+
+  <div class="hero__scope" aria-label="Scope of work">
+    <div class="wrap">
+      <div class="mq">
+        <ul class="mq__run label" role="list">{SCOPE.map((s) => <li>{s}</li>)}</ul>
+        <ul class="mq__run label" role="list" aria-hidden="true">{SCOPE.map((s) => <li>{s}</li>)}</ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { startContours } from '../../scripts/c/contours';
+
+  // background: start on the first sign of a person, or once the page has settled
+  const gl = document.querySelector<HTMLCanvasElement>('.hero__gl');
+  if (gl) {
+    let started = false;
+    const ev = ['pointermove', 'pointerdown', 'touchstart', 'wheel', 'scroll', 'keydown'];
+    const go = () => {
+      if (started) return;
+      started = true;
+      ev.forEach((e) => removeEventListener(e, go));
+      startContours(gl);
+    };
+    ev.forEach((e) => addEventListener(e, go, { passive: true, once: true }));
+    addEventListener('load', () => setTimeout(go, 3200), { once: true });
+  }
+
+  // instrument
+  const ins = document.querySelector<HTMLElement>('.ins');
+  if (ins) {
+    const stops = [...ins.querySelectorAll<HTMLButtonElement>('.stop')];
+    const parts = [...ins.querySelectorAll<SVGPathElement>('.dwg .p')];
+    const beam = ins.querySelector<SVGGElement>('.beam')!;
+    const mark = ins.querySelector<SVGGElement>('.mark')!;
+    const q = (s: string) => ins.querySelector<HTMLElement>(s)!;
+    const ro = { tag: q('.ro__tag'), v: q('.ro__v'), s: q('.ro__s'), ft: q('.ro__ft'), inch: q('.ro__in'), f: q('.ro__f'), name: q('.ro__name'), trade: q('.ro__trade') };
+    const LIGHT: Record<string, string[]> = { footing: ['footing', 'pour'], slab: ['slab', 'pour'] };
+    const order = stops.map((b) => +b.dataset.i!).sort((a, b) => a - b);
+    let cur = +stops.find((b) => b.classList.contains('is-on'))!.dataset.i!;
+
+    const set = (i: number) => {
+      cur = i;
+      const b = stops.find((x) => +x.dataset.i! === i)!;
+      const d = b.dataset;
+      stops.forEach((x) => { const on = x === b; x.classList.toggle('is-on', on); x.setAttribute('aria-pressed', String(on)); });
+      ins.dataset.k = d.k!;
+      const lit = LIGHT[d.k!] ?? [d.k!];
+      parts.forEach((p) => p.classList.toggle('on', lit.includes(p.dataset.k!)));
+      const pitch = d.pitch ? +beam.dataset.pitch! : 0;
+      beam.style.setProperty('--y', `${d.y}px`);
+      beam.style.setProperty('--a', `${pitch}deg`);
+      mark.style.setProperty('--y', `${d.y}px`);
+      ro.tag.textContent = d.tag!;
+      ro.v.classList.toggle('is-pitch', !!d.pitch);
+      if (d.pitch) {
+        ro.s.textContent = ''; ro.ft.textContent = d.pitch; ro.inch.textContent = ''; ro.f.innerHTML = '';
+      } else {
+        ro.s.textContent = d.sign!; ro.ft.textContent = d.ft!; ro.inch.textContent = d.in!;
+        const [n, m] = (d.frac || '').split('/');
+        ro.f.innerHTML = n ? `<sup>${n}</sup>/<sub>${m}</sub>` : '';
+      }
+      ro.name.textContent = d.name!;
+      ro.trade.textContent = d.trade!;
+    };
+    set(cur);
+
+    // walk the section bottom to top until someone takes over; pause off screen
+    let auto = !matchMedia('(prefers-reduced-motion: reduce)').matches, seen = false, timer = 0;
+    const tick = () => {
+      if (!auto || !seen) return;
+      const k = order.indexOf(cur);
+      set(order[(k + 1) % order.length]);
+      timer = window.setTimeout(tick, 2600);
+    };
+    new IntersectionObserver(([en]) => {
+      seen = en.isIntersecting;
+      clearTimeout(timer);
+      if (seen && auto) timer = window.setTimeout(tick, 2600);
+    }, { threshold: 0.35 }).observe(ins);
+    stops.forEach((b) => {
+      b.addEventListener('click', () => { auto = false; clearTimeout(timer); set(+b.dataset.i!); });
+      b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { auto = false; clearTimeout(timer); set(+b.dataset.i!); } });
+    });
+    ins.querySelector('.ins__stops')!.addEventListener('keydown', (e) => {
+      const k = (e as KeyboardEvent).key;
+      if (k !== 'ArrowUp' && k !== 'ArrowDown') return;
+      e.preventDefault();
+      auto = false;
+      const n = order.indexOf(cur) + (k === 'ArrowUp' ? 1 : -1);
+      const i = order[Math.max(0, Math.min(order.length - 1, n))];
+      set(i);
+      stops.find((x) => +x.dataset.i! === i)!.focus();
+    });
+  }
+</script>
+
+<style>
+  .hero {
+    position: relative; isolation: isolate; overflow: hidden;
+    padding-top: calc(var(--header-h) + 36px);
+    background:
+      radial-gradient(60% 55% at 85% 38%, rgb(255 106 43 / 0.16), transparent 70%),
+      radial-gradient(50% 50% at 70% 85%, rgb(91 157 255 / 0.1), transparent 70%),
+      var(--ink);
+  }
+  .hero__gl { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; opacity: 0; transition: opacity 2s var(--ease); }
+  .hero__gl.is-on { opacity: 1; }
+  .hero__grid { display: grid; gap: 48px; }
+  .hero__copy { display: grid; gap: 24px; align-content: start; }
+  .hero__h { margin-top: 4px; }
+  .hero__h em { display: inline-block; padding-right: 0.06em; }
+  .hero__lede { color: var(--on-ink-2); max-width: 33em; }
+  .hero__cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+  .hero__facts { display: flex; flex-wrap: wrap; gap: 10px 22px; letter-spacing: 0.06em; text-transform: none; font-size: 0.75rem; }
+  .hero__facts li { display: inline-flex; align-items: center; gap: 8px; }
+  .hero__facts .ph { font-size: 0.6875rem; }
+
+  /* ——— Instrument ——— */
+  .ins {
+    position: relative; display: grid; grid-template-columns: minmax(0, 56fr) minmax(0, 44fr); gap: 14px;
+    padding: 18px 14px 16px; color: var(--on-ink);
+  }
+  .ins__crop, .ins__crop::before, .ins__crop::after, .ins::before, .ins::after { position: absolute; width: 14px; height: 14px; pointer-events: none; }
+  .ins::before { content: ""; left: 0; top: 0; border-left: 1px solid var(--on-ink-2); border-top: 1px solid var(--on-ink-2); }
+  .ins::after { content: ""; right: 0; bottom: 0; border-right: 1px solid var(--on-ink-2); border-bottom: 1px solid var(--on-ink-2); }
+  .ins__crop { inset: 0; width: auto; height: auto; }
+  .ins__crop::before { content: ""; right: 0; top: 0; border-right: 1px solid var(--on-ink-2); border-top: 1px solid var(--on-ink-2); }
+  .ins__crop::after { content: ""; left: 0; bottom: 0; border-left: 1px solid var(--on-ink-2); border-bottom: 1px solid var(--on-ink-2); }
+  .ins__draw svg { width: 100%; height: auto; overflow: visible; color: var(--on-ink); }
+
+  .rod rect { fill: rgb(239 237 232 / 0.04); stroke: rgb(239 237 232 / 0.35); stroke-width: 0.8; }
+  .rod line { stroke: rgb(239 237 232 / 0.45); stroke-width: 0.8; }
+  .rod text { fill: var(--on-ink-2); font: 400 9px var(--mono); text-anchor: end; }
+
+  .p { transition: fill 0.5s var(--ease), stroke 0.5s var(--ease), opacity 0.5s var(--ease); }
+  .soil { fill: url(#h-soil); }
+  .grade { stroke: rgb(239 237 232 / 0.5); stroke-width: 1; fill: none; }
+  .conc { fill: url(#h-conc); }
+  .edge { fill: none; stroke: rgb(239 237 232 / 0.78); stroke-width: 1.2; }
+  .vapor { fill: none; stroke: rgb(239 237 232 / 0.45); stroke-width: 0.8; stroke-dasharray: 3 2; }
+  .bar { fill: #d0774c; }
+  .bolt { fill: none; stroke: rgb(239 237 232 / 0.85); stroke-width: 1.1; }
+  .wood { fill: rgb(255 179 92 / 0.06); stroke: rgb(239 237 232 / 0.75); stroke-width: 0.9; }
+  .stud { fill: rgb(255 179 92 / 0.035); stroke: rgb(239 237 232 / 0.55); stroke-width: 0.9; }
+  .web { fill: rgb(255 179 92 / 0.03); stroke: rgb(239 237 232 / 0.25); stroke-width: 0.7; }
+  .sheath { fill: none; stroke: rgb(239 237 232 / 0.7); stroke-width: 1.6; }
+  .gyp { fill: none; stroke: rgb(239 237 232 / 0.25); stroke-width: 0.8; stroke-dasharray: 2 3; }
+  .cutline { fill: none; stroke: rgb(239 237 232 / 0.22); stroke-width: 0.8; stroke-dasharray: 10 3 2 3; }
+
+  /* the member under the line, in its trade's color */
+  .conc.on { fill: rgb(91 157 255 / 0.34); }
+  .edge.on { stroke: var(--chalk); }
+  .bar.on { fill: #ff8a5c; }
+  .vapor.on, .bolt.on { stroke: var(--chalk); }
+  .wood.on, .stud.on, .web.on { fill: rgb(255 179 92 / 0.22); stroke: var(--amber); }
+  .sheath.on, .gyp.on { stroke: var(--amber); }
+  .bolt.on { stroke: var(--amber); }
+
+  /* drawn in on load, like a plotter */
+  .dr { stroke-dasharray: 1; stroke-dashoffset: 1; animation: plot 1.5s var(--ease) forwards; animation-delay: calc(0.2s + var(--i) * 45ms); }
+  .soil, .conc, .bar { opacity: 0; animation: fadein 1.2s var(--ease) forwards; animation-delay: calc(0.6s + var(--i) * 40ms); }
+  @keyframes plot { to { stroke-dashoffset: 0; } }
+  @keyframes fadein { to { opacity: 1; } }
+  /* after drawing, dashed styles need their dashes back */
+  .vapor.dr { animation-name: plot-vapor; }
+  .gyp.dr { animation-name: plot-gyp; }
+  .cutline.dr { animation-name: plot-cut; }
+  @keyframes plot-vapor { 0% { stroke-dasharray: 1; stroke-dashoffset: 1; } 99% { stroke-dasharray: 1; stroke-dashoffset: 0; } 100% { stroke-dasharray: 3 2; stroke-dashoffset: 0; } }
+  @keyframes plot-gyp { 0% { stroke-dasharray: 1; stroke-dashoffset: 1; } 99% { stroke-dasharray: 1; stroke-dashoffset: 0; } 100% { stroke-dasharray: 2 3; stroke-dashoffset: 0; } }
+  @keyframes plot-cut { 0% { stroke-dasharray: 1; stroke-dashoffset: 1; } 99% { stroke-dasharray: 1; stroke-dashoffset: 0; } 100% { stroke-dasharray: 10 3 2 3; stroke-dashoffset: 0; } }
+
+  .beam, .mark { transform-box: view-box; transition: transform 0.9s var(--ease); }
+  .beam { transform-origin: var(--ox) 0; transform: translateY(var(--y)) rotate(var(--a)); }
+  .mark { transform: translateY(var(--y)); }
+  .mark path { fill: var(--laser); }
+  .beam__core { stroke: var(--laser); stroke-width: 1.2; }
+  .beam__glow { stroke: var(--laser); stroke-width: 7; stroke-opacity: 0.22; filter: blur(3px); }
+  .beam { animation: fadein 0.8s var(--ease) 1.4s both; }
+
+  .ins__side { display: grid; align-content: start; gap: 18px; min-width: 0; }
+  .ins__h span { opacity: 0.7; }
+  .ro { display: grid; gap: 6px; padding-bottom: 16px; border-bottom: 1px solid var(--line-ink); }
+  .ro__tag { color: var(--laser); }
+  .ro__v {
+    display: flex; align-items: baseline; flex-wrap: nowrap;
+    font-weight: 400; font-size: clamp(2.25rem, 1.5rem + 2.4vw, 3.5rem); line-height: 1; letter-spacing: -0.045em;
+    font-variant-numeric: tabular-nums; white-space: nowrap;
+  }
+  /* lettered like a drawing: 8'-1 1/8" with the marks small and high, the fraction stacked on a slash */
+  .ro__s { font-family: var(--mono); font-size: 0.4em; letter-spacing: 0; color: var(--on-ink-2); align-self: center; margin-right: 0.18em; }
+  .ro__u { font-family: var(--mono); font-size: 0.4em; letter-spacing: 0; color: var(--on-ink-2); align-self: flex-start; margin: 0.16em 0.04em 0 0.06em; }
+  .ro__d { font-size: 0.5em; color: var(--on-ink-2); align-self: center; margin: 0 0.1em; letter-spacing: 0; }
+  .ro__f { display: inline-block; font-size: 0.42em; letter-spacing: 0; margin-left: 0.14em; white-space: nowrap; }
+  .ro__f :global(sup), .ro__f :global(sub) { font-size: 1em; line-height: 0; position: relative; vertical-align: baseline; }
+  .ro__f :global(sup) { top: -1.05em; }
+  .ro__f :global(sub) { top: 0; }
+  .ro__v.is-pitch .ro__u, .ro__v.is-pitch .ro__d { display: none; }
+  .ro__n { font-size: 0.875rem; color: var(--on-ink-2); }
+
+  .ins__stops { display: grid; gap: 2px; }
+  .stop {
+    display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+    padding: 7px 10px; border: 0; border-radius: 999px; background: none; cursor: pointer;
+    font: 400 0.75rem/1.25 var(--mono); letter-spacing: 0.06em; color: var(--on-ink-2);
+    transition: background-color 0.35s var(--ease), color 0.35s var(--ease);
+  }
+  .stop:hover { color: var(--on-ink); }
+  .stop.is-on { background: var(--on-ink); color: var(--ink); }
+  .stop__t { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+  .stop__t.is-c { background: var(--chalk); }
+  .stop__t.is-f { background: var(--amber); }
+  .ins__note { font-size: 0.625rem; letter-spacing: 0.08em; text-transform: none; opacity: 0.8; }
+
+  /* ——— Scope marquee ——— */
+  .hero__scope { margin-top: 56px; border-top: 1px solid var(--line-ink); }
+  .mq { display: flex; overflow: hidden; padding-block: 18px; mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+  .mq__run { display: flex; flex: none; gap: 0; animation: mq 48s linear infinite; }
+  .mq__run li { display: inline-flex; align-items: center; white-space: nowrap; color: var(--on-ink-2); }
+  .mq__run li::after { content: ""; width: 5px; height: 5px; margin: 0 22px; border-radius: 50%; background: linear-gradient(180deg, var(--amber) 0 50%, var(--chalk) 50% 100%); }
+  @keyframes mq { to { transform: translateX(-100%); } }
+
+  @media (min-width: 720px) {
+    .ins { max-width: 620px; }
+  }
+  @media (min-width: 1100px) {
+    .hero { min-height: max(100svh, 760px); display: flex; flex-direction: column; padding-top: calc(var(--header-h) + 40px); }
+    .hero__grid { flex: 1; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: 56px; align-items: center; }
+    .hero__copy { gap: 28px; }
+    .ins { max-width: none; padding: 22px 18px 18px; }
+    .hero__scope { margin-top: 40px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mq__run { animation: none; }
+  }
+</style>

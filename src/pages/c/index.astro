@@ -1,10 +1,14 @@
 ---
-// Design direction C, for review next to A and B. Not indexed; canonical points at the real home page.
+// Design direction C "Level", for review next to A and B. Not indexed; canonical points at the real home page.
 import BaseC from '../../layouts/BaseC.astro';
 import HeaderC from '../../components/c/HeaderC.astro';
-import ShowC from '../../components/c/ShowC.astro';
+import HeroC from '../../components/c/HeroC.astro';
+import IntroC from '../../components/c/IntroC.astro';
+import ScopeC from '../../components/c/ScopeC.astro';
 import SequenceC from '../../components/c/SequenceC.astro';
+import ProcessC from '../../components/c/ProcessC.astro';
 import CredC from '../../components/c/CredC.astro';
+import FaqC from '../../components/c/FaqC.astro';
 import BidC from '../../components/c/BidC.astro';
 import FooterC from '../../components/c/FooterC.astro';
 
@@ -15,9 +19,13 @@ const description =
 <BaseC title={title} description={description} path="/c/" canonicalPath="/" noindex>
   <HeaderC />
   <main id="main">
-    <ShowC />
+    <HeroC />
+    <IntroC />
+    <ScopeC />
     <SequenceC />
+    <ProcessC />
     <CredC />
+    <FaqC />
     <BidC />
   </main>
   <FooterC />

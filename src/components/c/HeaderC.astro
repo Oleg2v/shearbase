@@ -1,33 +1,39 @@
 ---
-// Floating capsule: wordmark, section links, the bid button. Below 1100px the links fold into a
-// full-screen sheet. The wordmark is type only: "Shear" upright, "base" in italic.
+// Header: the mark (the sill line, wood above concrete), the name lettered with its scope, sections, and the
+// bid button. Transparent over the hero; a dark bar once the page scrolls. Phones get a full-screen menu.
+import Ph from '../Ph.astro';
+import { FACTS } from '../../lib/site';
 const NAV = [
-  { href: '#anatomy', label: 'Anatomy' },
+  { href: '#scope', label: 'Scope' },
   { href: '#sequence', label: 'Sequence' },
+  { href: '#process', label: 'Process' },
   { href: '#prequal', label: 'Credentials' },
-] as const;
-const arrow = `<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>`;
+  { href: '#faq', label: 'FAQ' },
+];
+const arrow = `<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>`;
 ---
-<header class="hc">
-  <div class="hc__bar">
-    <a class="hc__brand" href="#top" aria-label="Shearbase, back to top"><span>Shear</span><em>base</em></a>
-    <nav class="hc__nav" aria-label="Sections">
-      <ul role="list">
-        {NAV.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
-      </ul>
+<header class="hd" data-top>
+  <div class="hd__bar wrap">
+    <a class="hd__brand" href="#top">
+      <svg class="hd__mark" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
+        <circle cx="15" cy="15" r="14.25" fill="none" stroke="currentColor" stroke-opacity=".22" stroke-width="1.2" />
+        <path d="M5 13.2a10 10 0 0 1 20 0Z" fill="#ffb35c" />
+        <path d="M5 16.8h20a10 10 0 0 1-20 0Z" fill="#5b9dff" />
+      </svg>
+      <span class="hd__name">Shearbase<small>Foundations · Framing</small></span><span class="sr-only">, back to top</span>
+    </a>
+    <nav class="hd__nav" aria-label="Sections">
+      <ul role="list">{NAV.map((n) => <li><a href={n.href}>{n.label}</a></li>)}</ul>
     </nav>
-    <a class="btn btn--blue hc__cta" href="#bid">Request a bid <span class="btn__i" set:html={arrow} /></a>
-    <details class="hc__menu">
-      <summary><span class="hc__menu-t">Menu</span><span class="hc__burger" aria-hidden="true"><i></i><i></i></span></summary>
-      <div class="hc__sheet">
-        <nav aria-label="Sections">
-          <ol role="list">
-            {[...NAV, { href: '#bid', label: 'Request a bid' }].map((n) => <li><a href={n.href}>{n.label}</a></li>)}
-          </ol>
-        </nav>
-        <div class="hc__sheet-foot">
-          <a class="btn btn--light" href="#bid">Send plans for a bid <span class="btn__i" set:html={arrow} /></a>
-          <p class="meta">Concrete foundations + wood framing<br />Los Angeles County</p>
+    <p class="hd__tel label"><Ph v={FACTS.phone} /></p>
+    <a class="btn btn--cream hd__cta" href="#bid">Request a bid <span set:html={arrow} /></a>
+    <details class="hd__menu">
+      <summary aria-label="Menu"><span class="hd__burger" aria-hidden="true"><i></i><i></i></span></summary>
+      <div class="hd__sheet">
+        <ol role="list">{NAV.map((n, i) => <li><a href={n.href}><span class="label">0{i + 1}</span>{n.label}</a></li>)}</ol>
+        <div class="hd__sheet-foot">
+          <a class="btn btn--cream" href="#bid">Request a bid <span set:html={arrow} /></a>
+          <p class="label">Los Angeles County · <Ph v={FACTS.phone} /></p>
         </div>
       </div>
     </details>
@@ -35,78 +41,75 @@ const arrow = `<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true
 </header>
 
 <script>
-  const menu = document.querySelector<HTMLDetailsElement>('.hc__menu');
-  if (menu) {
-    menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => (menu.open = false)));
-    addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary')?.focus(); } });
-  }
+  const hd = document.querySelector<HTMLElement>('.hd')!;
+  const menu = hd.querySelector<HTMLDetailsElement>('.hd__menu')!;
+  // transparent over the top of the hero, a solid bar as soon as the page moves
+  let solid = false;
+  const onScroll = () => { const s = scrollY > 24; if (s !== solid) { solid = s; s ? delete hd.dataset.top : (hd.dataset.top = ''); } };
+  addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+  menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => menu.removeAttribute('open')));
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') menu.removeAttribute('open'); });
 </script>
 
 <style>
-  .hc {
-    position: fixed; z-index: 60; top: 12px; left: 0; right: 0;
-    padding-inline: max(10px, calc(var(--margin) - 12px));
-    pointer-events: none;
+  .hd {
+    position: fixed; z-index: 60; top: 0; left: 0; right: 0;
+    color: var(--on-ink);
+    background: rgb(12 13 15 / 0.78);
+    -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2);
+    border-bottom: 1px solid var(--line-ink);
+    transition: background-color 0.4s var(--ease), border-color 0.4s var(--ease);
   }
-  .hc__bar {
-    pointer-events: auto;
-    max-width: calc(var(--max) + 24px); margin-inline: auto;
-    display: flex; align-items: center; gap: 12px;
-    min-height: 60px; padding: 6px 6px 6px 22px;
-    background: var(--white); color: var(--ink);
-    border-radius: 999px;
-    box-shadow: 0 1px 0 rgb(11 14 46 / 0.06), 0 12px 34px -12px rgb(11 14 46 / 0.28);
+  .hd[data-top] { background: transparent; border-color: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .hd__bar { display: flex; align-items: center; gap: 16px; height: var(--header-h); }
+  .hd__brand { display: flex; align-items: center; gap: 12px; text-decoration: none; margin-right: auto; }
+  .hd__mark { flex: none; }
+  .hd__name { display: grid; font-weight: 600; font-size: 1.0625rem; line-height: 1.05; letter-spacing: -0.02em; }
+  .hd__name small {
+    font: 400 0.625rem/1.3 var(--mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--on-ink-2); margin-top: 3px;
   }
-  .hc__brand {
-    font-family: var(--serif); font-size: 1.75rem; line-height: 1; letter-spacing: -0.01em;
-    text-decoration: none; color: var(--ink); white-space: nowrap; padding-block: 6px;
+  .hd__nav, .hd__tel, .hd__cta { display: none; }
+  .hd__nav ul { display: flex; gap: 4px; }
+  .hd__nav a {
+    display: block; padding: 10px 14px; border-radius: 999px; text-decoration: none;
+    font-size: 0.9375rem; font-weight: 500; color: var(--on-ink-2);
+    transition: color 0.25s var(--ease), background-color 0.25s var(--ease);
   }
-  .hc__brand em { font-style: italic; color: var(--blue); }
-  .hc__nav { display: none; margin-left: auto; }
-  .hc__nav ul { display: flex; gap: 6px; }
-  .hc__nav a {
-    display: block; padding: 10px 14px; border-radius: 999px;
-    font-size: 0.9375rem; font-weight: 500; color: var(--ink-2); text-decoration: none;
-    transition: background-color 0.25s var(--ease), color 0.25s var(--ease);
-  }
-  .hc__nav a:hover { background: var(--mist); color: var(--ink); }
-  .hc__cta { display: none; min-height: 48px; padding-left: 20px; }
-  .hc__cta .btn__i { width: 36px; height: 36px; }
+  .hd__nav a:hover { color: var(--on-ink); background: rgb(239 237 232 / 0.06); }
+  .hd__tel { color: var(--on-ink-2); }
+  .hd__cta { min-height: 42px; padding: 0 18px; font-size: 0.9375rem; }
 
-  .hc__menu { margin-left: auto; }
-  .hc__menu summary {
-    list-style: none; cursor: pointer;
-    display: flex; align-items: center; gap: 12px;
-    min-height: 48px; padding: 0 8px 0 20px; border-radius: 999px;
-    background: var(--blue); color: var(--white); font-weight: 500;
+  .hd__menu summary {
+    list-style: none; cursor: pointer; display: grid; place-items: center;
+    width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line-ink);
     position: relative; z-index: 2;
   }
-  .hc__menu summary::-webkit-details-marker { display: none; }
-  .hc__burger { display: grid; gap: 5px; place-content: center; width: 34px; height: 34px; border-radius: 50%; background: var(--white); }
-  .hc__burger i { display: block; width: 14px; height: 1.6px; background: var(--blue); transition: transform 0.35s var(--ease); }
-  .hc__menu[open] .hc__burger i:first-child { transform: translateY(3.3px) rotate(45deg); }
-  .hc__menu[open] .hc__burger i:last-child { transform: translateY(-3.3px) rotate(-45deg); }
-  .hc__sheet {
-    position: fixed; inset: 0; z-index: 1;
-    background: var(--blue); color: var(--white);
+  .hd__menu summary::-webkit-details-marker { display: none; }
+  .hd__burger { display: grid; gap: 5px; }
+  .hd__burger i { display: block; width: 16px; height: 1.5px; background: currentColor; transition: transform 0.35s var(--ease); }
+  .hd__menu[open] .hd__burger i:first-child { transform: translateY(3.25px) rotate(45deg); }
+  .hd__menu[open] .hd__burger i:last-child { transform: translateY(-3.25px) rotate(-45deg); }
+  .hd__sheet {
+    position: fixed; inset: 0; z-index: 1; background: var(--ink); color: var(--on-ink);
     display: flex; flex-direction: column; justify-content: space-between; gap: 32px;
-    padding: calc(var(--header-h) + 36px) var(--margin) max(28px, env(safe-area-inset-bottom));
+    padding: calc(var(--header-h) + 28px) var(--margin) max(28px, env(safe-area-inset-bottom));
     overflow: auto;
   }
-  .hc__sheet ol { display: grid; gap: 4px; }
-  .hc__sheet ol a {
-    display: block; font-family: var(--serif); font-size: clamp(2.75rem, 12vw, 4.5rem); line-height: 1.05;
-    text-decoration: none; padding-block: 4px;
+  .hd__sheet ol { display: grid; }
+  .hd__sheet ol a {
+    display: flex; align-items: baseline; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line-ink);
+    font-size: clamp(2rem, 9vw, 3rem); font-weight: 500; letter-spacing: -0.03em; line-height: 1.1; text-decoration: none;
   }
-  .hc__sheet ol li:last-child a { font-style: italic; }
-  .hc__sheet-foot { display: grid; gap: 18px; justify-items: start; }
-  .hc__sheet-foot .meta { color: var(--on-blue-2); }
-  :global(html:has(.hc__menu[open])) { overflow: hidden; }
+  .hd__sheet-foot { display: grid; gap: 18px; justify-items: start; }
+  :global(html:has(.hd__menu[open])) { overflow: hidden; }
 
+  @media (min-width: 720px) {
+    .hd__cta { display: inline-flex; }
+  }
   @media (min-width: 1100px) {
-    .hc { top: 16px; }
-    .hc__nav { display: block; }
-    .hc__cta { display: inline-flex; }
-    .hc__menu { display: none; }
+    .hd__nav { display: block; }
+    .hd__tel { display: block; margin-left: 8px; }
+    .hd__menu { display: none; }
   }
 </style>

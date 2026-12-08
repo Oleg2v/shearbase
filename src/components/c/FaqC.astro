@@ -1,0 +1,79 @@
+---
+// Questions a GC or developer asks before sending a set. Answers stay inside what Shearbase has confirmed;
+// facts not supplied yet render as placeholders.
+import Ph from '../Ph.astro';
+import { FACTS } from '../../lib/site';
+---
+<section class="fq" id="faq" aria-labelledby="fq-h">
+  <div class="wrap fq__grid">
+    <div class="fq__head">
+      <p class="label kicker rv"><span class="dot"></span>05 — Questions</p>
+      <h2 class="h2 rv" id="fq-h">Before you <br /><em>send the set.</em></h2>
+    </div>
+    <div class="fq__list">
+      <details class="q rv" name="faq" open>
+        <summary><span class="q__t">What do you need to bid?</span><span class="q__i" aria-hidden="true"></span></summary>
+        <div class="q__a"><p>The structural drawings are enough to start. Architectural and civil sheets, the soils report and the project schedule help sharpen the number when they exist.</p></div>
+      </details>
+      <details class="q rv" name="faq">
+        <summary><span class="q__t">Do you bid concrete and framing together?</span><span class="q__i" aria-hidden="true"></span></summary>
+        <div class="q__a"><p>Yes. Both trades are priced from the same set as one subcontract, with one schedule and one point of contact from the footing trench to the roof sheathing.</p></div>
+      </details>
+      <details class="q rv" name="faq">
+        <summary><span class="q__t">Where do you work?</span><span class="q__i" aria-hidden="true"></span></summary>
+        <div class="q__a"><p>{FACTS.serviceArea}: projects inspected by LADBS or LA County Building &amp; Safety.</p></div>
+      </details>
+      <details class="q rv" name="faq">
+        <summary><span class="q__t">Are you licensed and insured?</span><span class="q__i" aria-hidden="true"></span></summary>
+        <div class="q__a"><p>CSLB license <Ph v={FACTS.license} />, classification <Ph v={FACTS.licenseClasses} />. General liability <Ph v={FACTS.glLimits} />, workers’ comp <Ph v={FACTS.workersComp} />. Certificates go out with the prequal package.</p></div>
+      </details>
+      <details class="q rv" name="faq">
+        <summary><span class="q__t">Which inspections do you plan for?</span><span class="q__i" aria-hidden="true"></span></summary>
+        <div class="q__a"><p>Three: the foundation before the pour, shear wall nailing before cover, and the frame once the roof sheathing is nailed off.</p></div>
+      </details>
+      <details class="q rv" name="faq">
+        <summary><span class="q__t">How fast is a bid?</span><span class="q__i" aria-hidden="true"></span></summary>
+        <div class="q__a"><p>Bids come back in <Ph v={FACTS.bidTurnaround} /> from a complete structural set.</p></div>
+      </details>
+      <details class="q rv" name="faq">
+        <summary><span class="q__t">Do you set prefabricated shear panels?</span><span class="q__i" aria-hidden="true"></span></summary>
+        <div class="q__a"><p>Yes. Panels such as Simpson Strong-Wall or Hardy Frame get their anchors set by the manufacturer’s template before the pour, then the panels are set and tied into the frame.</p></div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<style>
+  .fq { padding-block: 96px 112px; }
+  .fq__grid { display: grid; gap: 48px; }
+  .fq__head { display: grid; gap: 20px; align-content: start; }
+  .fq__list { border-top: 1px solid var(--line); }
+  .q { border-bottom: 1px solid var(--line); }
+  .q summary {
+    display: flex; align-items: center; justify-content: space-between; gap: 20px;
+    padding-block: 22px; cursor: pointer; list-style: none;
+  }
+  .q summary::-webkit-details-marker { display: none; }
+  .q__t { font-size: clamp(1.25rem, 1.05rem + 0.7vw, 1.75rem); font-weight: 500; letter-spacing: -0.025em; line-height: 1.15; transition: color 0.3s var(--ease); }
+  .q summary:hover .q__t { color: #c4451a; }
+  .q__i {
+    position: relative; flex: none; width: 40px; height: 40px; border-radius: 50%;
+    border: 1px solid var(--line); transition: background-color 0.3s var(--ease), border-color 0.3s var(--ease), transform 0.5s var(--ease);
+  }
+  .q__i::before, .q__i::after { content: ""; position: absolute; left: 50%; top: 50%; width: 12px; height: 1.5px; margin: -0.75px 0 0 -6px; background: currentColor; }
+  .q__i::after { transform: rotate(90deg); transition: transform 0.5s var(--ease); }
+  .q[open] .q__i { background: var(--text); border-color: var(--text); color: var(--paper); }
+  .q[open] .q__i::after { transform: rotate(0deg); }
+  .q__a { padding: 0 64px 26px 0; }
+  .q__a p { font-size: 1.0625rem; line-height: 1.6; color: var(--text-2); max-width: 40em; text-wrap: pretty; }
+  .q__a :global(.ph) { color: var(--text); font-size: 0.75rem; }
+  .q::details-content { block-size: 0; overflow: hidden; transition: block-size 0.5s var(--ease), content-visibility 0.5s allow-discrete; }
+  .q[open]::details-content { block-size: auto; }
+  @supports (interpolate-size: allow-keywords) { .fq { interpolate-size: allow-keywords; } }
+  @media (min-width: 1000px) {
+    .fq { padding-block: 144px 160px; }
+    .fq__grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 80px; }
+    .fq__head { position: sticky; top: calc(var(--header-h) + 40px); align-self: start; }
+    .q summary { padding-block: 28px; }
+  }
+</style>

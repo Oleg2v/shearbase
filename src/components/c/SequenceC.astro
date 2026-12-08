@@ -1,154 +1,171 @@
 ---
-// The eight stages as a gallery of the same corner photographed at the end of each stage. On desktop
-// the strip is pinned and slides sideways as the page scrolls; on phones it is a native swipe strip.
+// The dark band: a slow run of the members in big type, then the eight stages as an instrument panel:
+// pick a stage on the left, the same corner at the end of that stage on the right, with its inspection.
 import { STEPS } from '../../lib/sequence';
-const ROMAN = ['i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii', 'viii'];
-const prev = `<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H3M7 4 3 8l4 4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>`;
-const next = `<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>`;
+const WORDS = ['Footings', 'Slabs', 'Anchor bolts', 'Shear walls', 'I-joists', 'Rafters'];
 ---
-<section class="seq" id="sequence" aria-labelledby="seq-h">
-  <div class="seq__pin">
-    <div class="seq__rail">
-      <header class="seq__intro">
-        <h2 class="h2 rv" id="seq-h">Eight stages, <em>one crew.</em></h2>
-        <p class="lede muted rv">
-          From the first string line to the last sheet of roof sheathing, the same subcontractor is on the lot.
-          Three inspections sit inside the sequence: the foundation before the pour, shear wall nailing before
-          cover, and the frame.
-        </p>
-        <div class="seq__ctl" aria-label="Gallery controls">
-          <button class="seq__b" type="button" data-dir="-1" aria-label="Previous stage" set:html={prev} />
-          <p class="seq__count meta" aria-live="polite"><span class="seq__i">i</span> / viii</p>
-          <button class="seq__b" type="button" data-dir="1" aria-label="Next stage" set:html={next} />
+<section class="sq ink" id="sequence" aria-labelledby="sq-h">
+  <div class="words" aria-hidden="true">
+    {[0, 1].map(() => (
+      <p class="words__run">{WORDS.map((w, i) => (i % 2 ? <em>{w}</em> : <span>{w}</span>))}</p>
+    ))}
+  </div>
+
+  <div class="wrap">
+    <div class="shead">
+      <p class="label kicker rv"><span class="dot"></span>02 — Sequence</p>
+      <h2 class="h2 rv" id="sq-h">Eight stages. <br /><em>Three inspections.</em></h2>
+      <p class="lede rv">
+        From the first string line to the last sheet of roof sheathing, the same subcontractor is on the lot.
+        Pick a stage to see the corner at the end of it.
+      </p>
+    </div>
+
+    <div class="tool rv">
+      <div class="tool__list">
+        <p class="label tool__h"><span class="tool__n">1</span>Stage</p>
+        <div class="tool__tabs" role="tablist" aria-label="Stages" aria-orientation="vertical">
+          {STEPS.map((s, i) => (
+            <button class="tab" role="tab" type="button" id={`sq-t${i}`} aria-controls={`sq-p${i}`} aria-selected={i === 2 ? 'true' : 'false'} tabindex={i === 2 ? 0 : -1}>
+              <span class="tab__n">0{i + 1}</span>
+              <span class="tab__t">{s.t}</span>
+              {s.inspect && <><span class="tab__i" aria-hidden="true">Insp.</span><span class="sr-only">, inspection</span></>}
+            </button>
+          ))}
         </div>
-      </header>
-      <ol class="seq__track" role="list" tabindex="0" aria-label="The eight stages">
+        <div class="tool__foot" aria-hidden="true">
+          <div class="prog">{STEPS.map(() => <i></i>)}</div>
+          <p class="label"><span class="tab__i">Insp.</span> Inspection by LADBS or LA County Building &amp; Safety</p>
+        </div>
+      </div>
+      <div class="tool__view">
         {STEPS.map((s, i) => (
-          <li class="card">
-            <div class="card__img">
-              <img src={`/specimen/stage-${i + 1}.webp`} width="800" height="1000" loading="lazy" decoding="async" alt={s.alt} />
-            </div>
-            <div class="card__body">
-              <p class="card__n">{ROMAN[i]}</p>
-              <h3 class="h3">{s.t}</h3>
-              <p class="small muted">{s.p}</p>
+          <div class="pane" role="tabpanel" id={`sq-p${i}`} aria-labelledby={`sq-t${i}`} hidden={i !== 2}>
+            <div class="pane__body">
+              <p class="label"><span class="tool__n">2</span>Stage 0{i + 1} of 08</p>
+              <h3 class="pane__t">{s.t}</h3>
+              <p class="muted">{s.p}</p>
               {s.inspect && (
-                <p class="card__ins small"><span>Inspection · {s.inspect.when}</span>{s.inspect.what}</p>
+                <p class="pane__ins"><span class="label">Inspection · {s.inspect.when}</span>{s.inspect.what}</p>
               )}
             </div>
-          </li>
+            <div class="pane__img">
+              <img src={`/specimen/stage-${i + 1}.webp`} width="800" height="1000" loading="lazy" decoding="async" alt={s.alt} />
+            </div>
+          </div>
         ))}
-      </ol>
+      </div>
     </div>
   </div>
 </section>
 
 <script>
-  const sec = document.querySelector<HTMLElement>('.seq');
-  if (sec) {
-    const rail = sec.querySelector<HTMLElement>('.seq__rail')!;
-    const track = sec.querySelector<HTMLElement>('.seq__track')!;
-    const cards = [...track.querySelectorAll<HTMLElement>('.card')];
-    const count = sec.querySelector<HTMLElement>('.seq__i')!;
-    const ROMAN = ['i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii', 'viii'];
-    const pinned = () => innerWidth >= 1100 && !matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    // desktop: pin the strip and translate it with the scroll
-    let dist = 0;
-    const measure = () => {
-      if (!pinned()) { sec.style.removeProperty('--dist'); rail.style.transform = ''; sec.classList.remove('is-pinned'); return; }
-      sec.classList.add('is-pinned');
-      dist = Math.max(0, rail.scrollWidth - innerWidth);
-      sec.style.setProperty('--dist', `${dist}px`);
-      onScroll();
-    };
-    let ticking = false;
-    const onScroll = () => {
-      if (!pinned() || ticking) return;
-      ticking = true;
-      requestAnimationFrame(() => {
-        ticking = false;
-        const p = Math.min(Math.max(-sec.getBoundingClientRect().top / Math.max(dist, 1), 0), 1);
-        rail.style.transform = `translate3d(${(-p * dist).toFixed(1)}px,0,0)`;
-      });
-    };
-    addEventListener('scroll', onScroll, { passive: true });
-    addEventListener('resize', measure);
-    new ResizeObserver(measure).observe(rail);
-    measure();
-
-    // phones and tablets: native swipe strip with buttons, arrow keys and a counter
-    const step = (dir: number) => {
-      const w = cards[0].getBoundingClientRect().width + parseFloat(getComputedStyle(track).columnGap || '0');
-      track.scrollBy({ left: dir * w, behavior: 'smooth' });
-    };
-    sec.querySelectorAll<HTMLButtonElement>('.seq__b').forEach((b) => b.addEventListener('click', () => step(+b.dataset.dir!)));
-    track.addEventListener('keydown', (e) => {
-      if (pinned()) return;
-      if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
-      if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>('.sq .tab')];
+  const panes = [...document.querySelectorAll<HTMLElement>('.sq .pane')];
+  const bars = [...document.querySelectorAll<HTMLElement>('.sq .prog i')];
+  bars.forEach((b, j) => b.classList.toggle('on', j <= 2));
+  const show = (i: number, focus = false) => {
+    tabs.forEach((t, j) => { const on = i === j; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; });
+    panes.forEach((p, j) => { p.hidden = i !== j; });
+    bars.forEach((b, j) => b.classList.toggle('on', j <= i));
+    if (focus) tabs[i].focus();
+    tabs[i].scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+  };
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => show(i));
+    t.addEventListener('keydown', (e) => {
+      const k = e.key, n = tabs.length, cur = tabs.indexOf(document.activeElement as HTMLButtonElement);
+      const next = k === 'ArrowDown' || k === 'ArrowRight' ? (cur + 1) % n : k === 'ArrowUp' || k === 'ArrowLeft' ? (cur - 1 + n) % n : k === 'Home' ? 0 : k === 'End' ? n - 1 : -1;
+      if (next < 0) return;
+      e.preventDefault();
+      show(next, true);
     });
-    track.addEventListener('scroll', () => {
-      const w = cards[0].getBoundingClientRect().width;
-      const i = Math.min(Math.round(track.scrollLeft / Math.max(w, 1)), cards.length - 1);
-      count.textContent = ROMAN[i];
-    }, { passive: true });
-  }
+  });
 </script>
 
 <style>
-  .seq { position: relative; background: var(--white); color: var(--ink); padding-block: 88px 72px; }
-  .seq__rail { display: grid; gap: 36px; }
-  .seq__intro { display: grid; gap: 20px; padding-inline: var(--margin); max-width: 40rem; }
-  .seq__ctl { display: flex; align-items: center; gap: 14px; margin-top: 6px; }
-  .seq__b {
-    display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%;
-    border: 1px solid var(--rule); background: var(--white); color: var(--ink); cursor: pointer;
-    transition: background-color 0.25s var(--ease), color 0.25s var(--ease), border-color 0.25s var(--ease);
+  .sq { padding-block: 72px 96px; overflow: hidden; }
+  .words { display: flex; width: max-content; margin-bottom: 72px; }
+  .words__run {
+    display: flex; align-items: center; flex: none; white-space: nowrap;
+    font-size: clamp(3.25rem, 1.6rem + 6.4vw, 8rem); font-weight: 500; letter-spacing: -0.045em; line-height: 1;
+    animation: run 60s linear infinite;
   }
-  .seq__b:hover { background: var(--blue); color: var(--white); border-color: var(--blue); }
-  .seq__count { min-width: 5.5em; text-align: center; color: var(--ink-2); }
-  .seq__i { font-family: var(--serif); font-style: italic; font-size: 1.25rem; color: var(--ink); }
+  .words__run > * { display: inline-flex; align-items: center; }
+  .words__run em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -0.015em; font-size: 1.06em; color: var(--amber); }
+  .words__run > *::after {
+    content: ""; width: 0.16em; height: 0.16em; margin: 0 0.42em; border-radius: 50%; flex: none;
+    background: linear-gradient(180deg, var(--amber) 0 50%, var(--chalk) 50% 100%);
+  }
+  @keyframes run { to { transform: translateX(-100%); } }
 
-  .seq__track {
-    display: flex; gap: 14px; overflow-x: auto; overscroll-behavior-x: contain;
-    scroll-snap-type: x mandatory; scroll-padding-inline: var(--margin);
-    padding-inline: var(--margin); padding-bottom: 6px;
-    scrollbar-width: none;
+  .tool { display: grid; gap: 12px; margin-top: 56px; }
+  .tool__list, .tool__view { background: var(--ink-2); border: 1px solid var(--line-ink); border-radius: var(--r); }
+  .tool__list { padding: 18px 14px 14px; min-width: 0; }
+  .tool__h { display: flex; align-items: center; gap: 10px; padding: 0 6px 12px; }
+  .tool__n { display: inline-grid; place-items: center; width: 20px; height: 20px; margin-right: 10px; border-radius: 50%; border: 1px solid var(--line-ink); font-size: 0.6875rem; letter-spacing: 0; color: var(--on-ink); }
+  .tool__h .tool__n { margin-right: 0; }
+  .tool__tabs { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 2px; }
+  .tool__tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    flex: none; scroll-snap-align: start;
+    display: flex; align-items: center; gap: 12px; text-align: left;
+    padding: 12px 14px; border-radius: 14px; cursor: pointer;
+    background: transparent; border: 1px solid var(--line-ink); color: var(--on-ink-2);
+    font-size: 0.9375rem; line-height: 1.25;
+    transition: background-color 0.3s var(--ease), color 0.3s var(--ease), border-color 0.3s var(--ease);
   }
-  .seq__track::-webkit-scrollbar { display: none; }
-  .seq__track:focus-visible { outline-offset: -2px; }
-  .card { flex: none; width: min(82vw, 400px); scroll-snap-align: start; display: grid; gap: 18px; align-content: start; min-width: 0; }
-  .card__img { border-radius: var(--r); background: var(--blue); overflow: hidden; aspect-ratio: 4 / 5; }
-  .card__img img { width: 100%; height: 100%; object-fit: cover; }
-  .card__body { display: grid; gap: 10px; padding-inline: 4px; }
-  .card__n { font-family: var(--serif); font-style: italic; font-size: 1.375rem; line-height: 1; color: var(--blue); }
-  .card__ins {
-    margin-top: 4px; padding: 12px 14px; border-radius: 14px; background: var(--mist); color: var(--ink);
-    display: grid; gap: 4px;
+  .tab:hover { color: var(--on-ink); border-color: rgb(239 237 232 / 0.26); }
+  .tab[aria-selected="true"] { background: var(--on-ink); color: var(--ink); border-color: var(--on-ink); }
+  .tab__n { font: 400 0.75rem/1 var(--mono); letter-spacing: 0.06em; opacity: 0.7; }
+  .tab__i {
+    margin-left: auto; font: 400 0.625rem/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 4px 7px; border-radius: 999px; border: 1px solid currentColor; opacity: 0.8;
   }
-  .card__ins span { font-weight: 600; color: var(--blue); }
+  .tab[aria-selected="true"] .tab__i { color: #c4451a; opacity: 1; }
+
+  .tool__foot { display: none; }
+  .prog { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; }
+  .prog i { height: 3px; border-radius: 2px; background: var(--line-ink); transition: background-color 0.5s var(--ease); }
+  .prog i.on { background: var(--amber); }
+  .tool__foot .tab__i { margin: 0 6px 0 0; opacity: 1; color: var(--laser); }
+  .tool__foot .label { text-transform: none; letter-spacing: 0.02em; line-height: 1.6; }
+
+  .tool__view { position: relative; overflow: hidden; }
+  .pane { display: grid; }
+  .pane[hidden] { display: none; }
+  .pane__img {
+    order: -1; position: relative; display: flex; justify-content: flex-end; align-items: center;
+    height: 340px; overflow: hidden;
+    background:
+      radial-gradient(55% 60% at 70% 55%, rgb(255 179 92 / 0.13), transparent 70%),
+      linear-gradient(180deg, #16181c, #101114);
+    border-bottom: 1px solid var(--line-ink);
+  }
+  .pane__img img { height: 116%; width: auto; max-width: none; flex: none; animation: rise 0.9s var(--ease) both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px) scale(0.985); } }
+  .pane__body { display: grid; gap: 12px; align-content: start; padding: 22px 22px 26px; animation: rise 0.7s var(--ease) both; }
+  .pane__t { font-size: clamp(1.75rem, 1.3rem + 1.4vw, 2.5rem); font-weight: 500; letter-spacing: -0.03em; line-height: 1.04; }
+  .pane__ins {
+    display: grid; gap: 6px; margin-top: 6px; padding: 14px 16px; border-radius: 14px;
+    background: rgb(255 91 36 / 0.08); border: 1px solid rgb(255 91 36 / 0.32); font-size: 0.9375rem; line-height: 1.45;
+  }
+  .pane__ins .label { color: var(--laser); }
 
   @media (min-width: 1100px) {
-    .seq { padding: 0; }
-    .seq.is-pinned { height: calc(100svh + var(--dist, 0px)); }
-    .seq__pin { height: 100%; }
-    .seq.is-pinned .seq__pin { position: sticky; top: 0; height: 100svh; overflow: hidden; display: flex; align-items: center; }
-    .seq__rail {
-      display: flex; align-items: center; gap: 0;
-      padding-top: calc(var(--header-h) + 8px);
-      will-change: transform;
-    }
-    .seq:not(.is-pinned) .seq__rail { flex-direction: column; align-items: stretch; padding-block: 120px; gap: 48px; }
-    .seq__intro { flex: none; width: min(40vw, 560px); padding-left: var(--margin); padding-right: 64px; }
-    .seq__ctl { display: none; }
-    .seq__track {
-      overflow: visible; scroll-snap-type: none; padding-inline: 0 var(--margin); gap: 22px;
-    }
-    .seq:not(.is-pinned) .seq__track { overflow-x: auto; padding-left: var(--margin); }
-    .card {
-      --w: clamp(300px, min(25vw, calc((100svh - var(--header-h) - 300px) * 0.8)), 420px);
-      width: var(--w);
-    }
+    .sq { padding-block: 96px 144px; }
+    .words { margin-bottom: 120px; }
+    .tool { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 16px; margin-top: 88px; }
+    .tool__list { display: flex; flex-direction: column; padding: 24px 20px 20px; }
+    .tool__tabs { flex-direction: column; overflow: visible; gap: 8px; }
+    .tab { padding: 14px 16px; font-size: 1rem; }
+    .tool__foot { display: grid; gap: 14px; margin-top: auto; padding: 28px 6px 4px; }
+    .pane { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); height: 100%; }
+    .pane__img { order: 0; height: auto; min-height: 600px; border-bottom: 0; background: radial-gradient(60% 55% at 62% 58%, rgb(255 179 92 / 0.12), transparent 72%); }
+    .pane__img img { position: absolute; right: 0; top: 50%; height: 104%; translate: 0 -50%; }
+    .pane__body { padding: 32px 8px 32px 30px; align-content: end; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .words__run { animation: none; }
   }
 </style>
