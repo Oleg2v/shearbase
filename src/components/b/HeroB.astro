@@ -1,0 +1,123 @@
+---
+// B hero: the headline is the picture. Four stencil lines, each sized to run edge to edge
+// (container units, no wrapping, so the font swap cannot reflow it). The H1 itself never animates:
+// it is the LCP element. The chalk line and the grade stamp carry the motion.
+---
+<section class="hx" aria-labelledby="hx-h">
+  <div class="hx__in wrap">
+    <h1 id="hx-h" class="hx__h1">
+      <span class="hx__kicker label"><span class="hx__id">SB—01</span> Foundation &amp; framing subcontractor · Los&nbsp;Angeles County</span>
+      <span class="hx__l hx__l1 stencil">Foundation</span>
+      <span class="hx__l hx__l2 stencil">to frame.</span>
+      <span class="hx__l hx__l3 stencil">One crew,&nbsp;</span>
+      <span class="hx__l hx__l4 stencil">one contract.</span>
+    </h1>
+
+    <div class="hx__stamp" aria-hidden="true">
+      <span class="hx__stamp-top">Shearbase</span>
+      <span class="hx__stamp-mid"><b>FDN</b><i>+</i><b>FRMG</b></span>
+      <span class="hx__stamp-bot">Los Angeles Co.</span>
+    </div>
+
+    <div class="hx__foot">
+      <p class="lede hx__lede">
+        Concrete foundations and wood framing for general contractors and developers. One subcontractor carries the
+        structure from layout and rebar to roof sheathing: one schedule, one point of contact, no handoff between trades.
+      </p>
+      <div class="hx__cta">
+        <a class="btn btn--primary" href="#bid">
+          Send plans for a bid
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 8h13M9.5 3.5 14 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" /></svg>
+        </a>
+        <a class="btn btn--ghost" href="#prequal">
+          Prequal package
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v12M3.5 8.5 8 13l4.5-4.5M2 15h12" fill="none" stroke="currentColor" stroke-width="2" /></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+  <div class="hx__chalk" aria-hidden="true"><span class="hx__line"></span><span class="hx__bob"></span></div>
+</section>
+
+<style>
+  .hx { position: relative; z-index: 1; }
+  .hx__in { position: relative; padding-top: 18px; padding-bottom: 30px; container-type: inline-size; }
+  .hx__h1 { display: block; font-weight: inherit; container-type: inline-size; }
+  .hx__kicker { display: flex; gap: 10px; align-items: baseline; margin-bottom: 14px; max-width: 34ch; }
+  .hx__id { color: var(--asphalt); background: var(--lime); padding: 1px 5px; flex: none; }
+  .hx__l { display: block; white-space: nowrap; }
+  /* widths of each line in em, measured from the font: FOUNDATION 4.61, ONE CONTRACT. 5.76 */
+  .hx__l1, .hx__l2 { font-size: calc(100cqi / 4.64); }
+  .hx__l2 { color: var(--lime); }
+  .hx__l3, .hx__l4 { font-size: calc(100cqi / 5.8); }
+  .hx__l3 { margin-top: 0.08em; }
+
+  .hx__foot { display: grid; gap: 26px; margin-top: 26px; }
+  .hx__cta { display: grid; gap: 10px; }
+
+  /* Grade stamp: the mark stamped on every stick of graded lumber, redrawn for the brand. */
+  .hx__stamp {
+    display: none; position: absolute; z-index: 2;
+    width: 190px; padding: 10px 12px 9px; border: 3px solid var(--bone); border-radius: 14px;
+    text-align: center; color: var(--bone); transform: rotate(-7deg);
+    font-family: var(--font-mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; line-height: 1.2;
+  }
+  .hx__stamp span { display: block; }
+  .hx__stamp-top { border-bottom: 2px solid var(--bone); padding-bottom: 6px; }
+  .hx__stamp-mid {
+    font-family: var(--font-display); font-weight: 900; font-size: 44px; line-height: 0.9; letter-spacing: 0;
+    padding: 6px 0 4px; display: flex !important; justify-content: center; gap: 4px;
+  }
+  .hx__stamp-mid i { font-style: normal; color: var(--lime); }
+  .hx__stamp-bot { border-top: 2px solid var(--bone); padding-top: 6px; }
+
+  /* Chalk line: snapped across the lot, then it settles. */
+  .hx__chalk { position: relative; height: 14px; margin-inline: var(--margin); }
+  .hx__line {
+    position: absolute; left: 0; right: 0; top: 6px; height: 2px; background: var(--lime);
+    transform-origin: 0 50%;
+  }
+  .hx__bob {
+    position: absolute; right: -2px; top: 1px; width: 12px; height: 12px; background: var(--lime);
+    clip-path: polygon(50% 100%, 0 30%, 0 0, 100% 0, 100% 30%);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .hx__line { animation: hx-snap 1.1s var(--snap) .35s both; }
+    .hx__bob { animation: hx-bob 1.1s var(--snap) .35s both; }
+    .hx__stamp { animation: hx-stamp .5s cubic-bezier(.3, 0, .2, 1) 1.1s both; }
+  }
+  @keyframes hx-snap {
+    0% { transform: scaleX(0) translateY(0); }
+    45% { transform: scaleX(1) translateY(-5px); }
+    60% { transform: scaleX(1) translateY(3px); }
+    75% { transform: scaleX(1) translateY(-1.5px); }
+    100% { transform: scaleX(1) translateY(0); }
+  }
+  @keyframes hx-bob { 0% { opacity: 0; transform: translateX(-30px); } 45% { opacity: 1; transform: none; } 100% { opacity: 1; transform: none; } }
+  @keyframes hx-stamp {
+    0% { opacity: 0; transform: rotate(-7deg) scale(1.6); }
+    70% { opacity: 1; transform: rotate(-7deg) scale(0.96); }
+    100% { opacity: 1; transform: rotate(-7deg) scale(1); }
+  }
+
+  @media (min-width: 720px) {
+    .hx__in { padding-top: 22px; }
+    .hx__kicker { max-width: none; }
+    .hx__cta { display: flex; flex-wrap: wrap; gap: 12px; }
+  }
+  @media (min-width: 1100px) {
+    .hx__in { padding-top: 20px; padding-bottom: 28px; }
+    .hx__l3, .hx__l4 { display: inline; font-size: calc(100cqi / 10.15); }
+    .hx__l3 { margin: 0; }
+    .hx__foot { grid-template-columns: repeat(12, 1fr); align-items: end; margin-top: 24px; }
+    .hx__lede { grid-column: 1 / span 6; }
+    .hx__cta { grid-column: 8 / span 5; justify-content: flex-end; }
+    /* in the space "TO FRAME." leaves at the right edge of its line */
+    .hx__stamp {
+      display: block; right: var(--margin); width: 13.5cqi;
+      top: calc(50px + 100cqi / 4.64 * 0.98);
+      font-size: max(9px, 0.75cqi);
+    }
+    .hx__stamp-mid { font-size: 2.55cqi; }
+  }
+</style>

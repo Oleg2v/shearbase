@@ -1,6 +1,7 @@
 ---
+// Direction A "Section": drawing set on paper.
 import '../styles/global.css';
-import { SITE } from '../lib/site';
+import Head from '../components/Head.astro';
 
 interface Props {
   title: string;
@@ -9,56 +10,12 @@ interface Props {
   ogImage?: string;
   jsonld?: string;
 }
-const { title, description, path = '/', ogImage = '/og/shearbase-og.png', jsonld } = Astro.props;
-const canonical = new URL(path, SITE.url).href;
-const og = new URL(ogImage, SITE.url).href;
+const props = Astro.props;
 ---
 <!doctype html>
 <html lang="en-US" dir="ltr">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>{title}</title>
-    <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
-    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
-    <link rel="preload" href="/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin />
-    <meta name="theme-color" content="#f1efe8" />
-    <meta name="format-detection" content="telephone=no" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content={SITE.name} />
-    <meta property="og:locale" content={SITE.locale} />
-    <meta property="og:url" content={canonical} />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
-    <meta property="og:image" content={og} />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Axonometric drawing of a two-story wood-framed house on a concrete slab foundation" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={title} />
-    <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={og} />
-
-    {jsonld && <script type="application/ld+json" set:html={jsonld} />}
-
-    <!-- Decide the 3D vs. static story before first paint, so the layout never shifts. -->
-    <script is:inline>
-      (function () {
-        var d = document.documentElement, n = navigator, q = location.search;
-        var c = n.connection, mem = n.deviceMemory, hc = n.hardwareConcurrency;
-        var ok = !matchMedia('(prefers-reduced-motion: reduce)').matches &&
-          !(c && c.saveData) && 'WebGL2RenderingContext' in window &&
-          !(mem && mem < 3) && !(hc && hc < 4);
-        if (/[?&]static\b/.test(q)) ok = false;
-        if (/[?&]3d\b/.test(q)) ok = true;
-        d.dataset.story = ok ? '3d' : 'static';
-      })();
-    </script>
+    <Head {...props} fonts={['/fonts/archivo-var.woff2']} themeColor="#f1efe8" />
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>

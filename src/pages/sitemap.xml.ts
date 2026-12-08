@@ -1,4 +1,4 @@
-// Sitemap of every built page. New landing pages are picked up automatically.
+// Sitemap of every built page. New landing pages are picked up automatically; design studies (/b/) are not.
 import type { APIRoute } from 'astro';
 import { SITE } from '../lib/site';
 
@@ -7,7 +7,7 @@ const pages = import.meta.glob('./**/*.astro', { eager: true });
 export const GET: APIRoute = () => {
   const today = new Date().toISOString().slice(0, 10);
   const urls = Object.keys(pages)
-    .filter((p) => !p.includes('['))
+    .filter((p) => !p.includes('[') && !p.startsWith('./b/'))
     .map((p) => p.replace(/^\.\//, '/').replace(/index\.astro$/, '').replace(/\.astro$/, '/'))
     .sort();
   const body = `<?xml version="1.0" encoding="UTF-8"?>

@@ -1,0 +1,258 @@
+---
+// B — Sequence. Same scene, same copy, same scroll engine as A; night palette and its own composition:
+// desktop puts the model on the left and a sprayed stage number on the right.
+import { STEPS } from '../../lib/sequence';
+const pad = (n: number) => String(n).padStart(2, '0');
+const POSTER_W = 1200, POSTER_H = 900;
+---
+<section id="sequence" class="story" aria-labelledby="story-h" data-theme="b" data-region="0.56,-0.34,0.8,0.02">
+  <div class="story__intro wrap">
+    <div class="mark-head">
+      <span class="mark-head__id">SB—02</span>
+      <span class="label label--ink">Sequence</span>
+      <span class="label">8 stages · 1 subcontract</span>
+    </div>
+    <div class="story__introgrid">
+      <h2 id="story-h" class="h2">Foundation to frame, in the order it gets built.</h2>
+      <p class="lede">
+        Most projects split this work between a concrete sub and a framer. Every handoff between them is a place
+        for a misplaced anchor bolt, a missed hold-down or a week of waiting. Here is the same scope carried by one
+        subcontractor, stage by stage.
+      </p>
+    </div>
+  </div>
+
+  <div class="story__body">
+    <div class="story__stage" aria-hidden="true">
+      <div class="story__panel"></div>
+      <img class="story__poster" src="/story/b/stage-0.webp" width={POSTER_W} height={POSTER_H} alt="" loading="lazy" decoding="async" />
+      <canvas class="story__canvas"></canvas>
+      <div class="story__callouts"></div>
+      <div class="story__hud">
+        <div class="hud__row">
+          <span class="label label--ink hud__n">Stage <b>01</b> / 08</span>
+          <span class="label hud__t">{STEPS[0].t}</span>
+        </div>
+        <div class="hud__bar">
+          {STEPS.map((_, i) => <span class="hud__tick" style={`--i:${i}`}></span>)}
+          <span class="hud__fill"></span>
+        </div>
+      </div>
+    </div>
+
+    <ol class="story__steps" role="list">
+      {STEPS.map((s, i) => (
+        <li class="step" data-stage={i}>
+          <article class="step__card">
+            <p class="step__n"><span class="step__num" aria-hidden="true">{pad(i + 1)}</span><span class="label">Stage {pad(i + 1)} / 08</span></p>
+            <h3 class="h3 step__t">{s.t}</h3>
+            <p class="step__p">{s.p}</p>
+            {s.inspect && (
+              <aside class="tag" aria-label="Inspection">
+                <span class="tag__k">Inspection · {s.inspect.when}</span>
+                <span class="tag__v">{s.inspect.what}</span>
+              </aside>
+            )}
+            <figure class="step__fig">
+              <img src={`/story/b/stage-${i + 1}.webp`} width={POSTER_W} height={POSTER_H} alt={s.alt} loading="lazy" decoding="async" />
+            </figure>
+          </article>
+        </li>
+      ))}
+      <li class="step step--final" data-stage="8">
+        <div class="final">
+          <p class="final__t"><span class="final__a">Foundation to frame.</span> <span class="final__b">One crew,</span> <span class="final__c">one contract.</span></p>
+          <p class="lede final__p">The company that sets the anchor bolts is the company that lands the hold-downs on them. One schedule, one point of contact, one subcontract to manage.</p>
+          <div class="final__cta">
+            <a class="btn btn--primary" href="#bid">Send plans for a bid
+              <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 8h13M9.5 3.5 14 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" /></svg>
+            </a>
+          </div>
+        </div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<script>
+  // Load three.js + GSAP + Lenis only when a visitor heads for the sequence.
+  const root = document.querySelector<HTMLElement>('.story');
+  if (root && document.documentElement.dataset.story === '3d') {
+    let started = false;
+    const evs = ['scroll', 'wheel', 'touchstart', 'pointerdown', 'keydown'] as const;
+    const io = new IntersectionObserver((en) => { if (en.some((x) => x.isIntersecting)) go(); }, { rootMargin: '0px' });
+    function cleanup() { evs.forEach((e) => removeEventListener(e, go)); io.disconnect(); }
+    function go() {
+      if (started) return;
+      started = true;
+      cleanup();
+      const run = () =>
+        import('../../scripts/story/main')
+          .then((m) => m.start(root!))
+          .catch(() => root!.classList.add('story--fail'));
+      if ('requestIdleCallback' in window) requestIdleCallback(run, { timeout: 500 });
+      else setTimeout(run, 60);
+    }
+    evs.forEach((e) => addEventListener(e, go, { passive: true, once: true }));
+    io.observe(root.querySelector('.story__body') ?? root);
+  }
+</script>
+
+<style>
+  .story { position: relative; z-index: 1; padding-top: 72px; }
+  .story__introgrid { display: grid; gap: 22px; padding-block: 22px 44px; }
+
+  /* ——— static (no JS, reduced motion, weak devices) ——— */
+  .story__stage, .story__panel { display: none; }
+  .story__steps { margin: 0; padding: 0 var(--margin); }
+  .step { padding-block: 26px 30px; border-top: 2px solid var(--bone); }
+  .step__card { display: grid; gap: 12px; max-width: 46rem; }
+  .step__n { display: flex; align-items: flex-end; gap: 12px; }
+  .step__num {
+    font-family: var(--font-display); font-weight: 900; color: var(--lime);
+    font-size: 5.5rem; line-height: 0.78; letter-spacing: -0.01em;
+  }
+  .step__n .label { padding-bottom: 4px; }
+  .step__p { color: var(--bone-2); max-width: 36em; font-size: 1rem; line-height: 1.55; }
+  .step__fig { margin: 8px 0 0; background: var(--slab); }
+  .step__fig img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+
+  /* Inspection: a hanging tag, the card the inspector signs. */
+  .tag {
+    position: relative; display: grid; gap: 6px; margin-top: 8px; max-width: 30rem;
+    padding: 12px 16px 14px 38px; background: var(--lime); color: var(--asphalt);
+    clip-path: polygon(14px 0, 100% 0, 100% 100%, 14px 100%, 0 calc(100% - 14px), 0 14px);
+  }
+  .tag::before {
+    content: ""; position: absolute; left: 13px; top: 50%; width: 11px; height: 11px; margin-top: -5.5px;
+    border-radius: 50%; background: var(--asphalt); box-shadow: inset 0 0 0 2px rgb(0 0 0 / 0.4);
+  }
+  .tag__k { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 500; }
+  .tag__v { font-size: 0.9375rem; line-height: 1.4; font-weight: 500; }
+
+  .final { padding-block: 48px 64px; display: grid; gap: 22px; }
+  .final__t {
+    font-family: var(--font-display); font-weight: 900; text-transform: uppercase; line-height: 0.86;
+    font-size: clamp(3rem, 1rem + 8vw, 8.5rem);
+  }
+  .final__t span { display: block; }
+  .final__a { font-size: 0.42em; line-height: 1; color: var(--bone-2); margin-bottom: 0.25em; }
+  .final__c { color: var(--lime); }
+  .final__cta { display: flex; gap: 12px; flex-wrap: wrap; }
+
+  /* ——— 3D ——— */
+  :global(html[data-story='3d']) .story__body { position: relative; }
+  :global(html[data-story='3d']) .story__stage {
+    display: block; position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden;
+    background: var(--asphalt); border-top: 2px solid var(--bone);
+  }
+  :global(html[data-story='3d']) .story__steps { position: relative; margin-top: -100vh; margin-top: -100svh; pointer-events: none; }
+  :global(html[data-story='3d']) .step { min-height: 100vh; min-height: 100svh; border: 0; padding: 0; display: flex; }
+  :global(html[data-story='3d']) .step__card { pointer-events: auto; width: 100%; }
+  :global(html[data-story='3d']) .step__fig { display: none; }
+  :global(html[data-story='3d']) .final { pointer-events: auto; }
+  :global(html[data-story='3d']) .story--fail .story__steps { margin-top: 0; }
+  :global(html[data-story='3d']) .story--fail .story__stage { display: none; }
+  :global(html[data-story='3d']) .story--fail .step { min-height: 0; display: block; padding-block: 26px 30px; border-top: 2px solid var(--bone); }
+  :global(html[data-story='3d']) .story--fail .step__fig { display: block; }
+
+  .story__poster, .story__canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .story__poster { object-fit: cover; object-position: 50% 20%; }
+  .story__canvas { opacity: 0; transition: opacity .8s var(--ease); }
+  .story.is-live .story__canvas { opacity: 1; }
+  .story.is-live .story__poster { visibility: hidden; }
+
+  .story__hud {
+    position: absolute; left: var(--margin); right: var(--margin); top: calc(var(--header-h) + 10px);
+    display: grid; gap: 7px;
+  }
+  .hud__row { display: flex; gap: 14px; align-items: baseline; }
+  .hud__n b { font-weight: 500; color: var(--lime); }
+  .hud__bar { position: relative; height: 8px; display: block; }
+  .hud__tick {
+    position: absolute; top: 0; bottom: 0; left: calc(var(--i) * 12.5%); width: calc(12.5% - 3px);
+    background: var(--slab-2);
+  }
+  /* the fill is masked into the eight segments */
+  .hud__fill {
+    position: absolute; inset: 0; background: var(--lime); transform-origin: 0 50%; transform: scaleX(0);
+    -webkit-mask: repeating-linear-gradient(90deg, #000 0 calc(12.5% - 3px), transparent calc(12.5% - 3px) 12.5%);
+    mask: repeating-linear-gradient(90deg, #000 0 calc(12.5% - 3px), transparent calc(12.5% - 3px) 12.5%);
+  }
+
+  .story__callouts { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+  .story__callouts :global(.co) {
+    position: absolute; left: 0; top: 0; opacity: 0; transition: opacity .3s var(--ease); will-change: transform;
+  }
+  .story__callouts :global(.co.on) { opacity: 1; }
+  .story__callouts :global(.co__dot) {
+    position: absolute; left: -5px; top: -5px; width: 10px; height: 10px;
+    background: var(--lime); box-shadow: 0 0 0 2px var(--asphalt), 0 0 0 3px var(--lime);
+  }
+  .story__callouts :global(.co__lead) {
+    position: absolute; left: 0; top: 0; width: 34px; height: 1px; background: var(--lime); transform-origin: 0 0;
+  }
+  .story__callouts :global(.co__txt) {
+    position: absolute; left: 0; top: 0; white-space: nowrap;
+    font-family: var(--font-mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; font-weight: 500;
+    background: var(--lime); color: var(--asphalt); padding: 4px 8px;
+  }
+
+  /* ——— 3D, phones and tablets: the model in a top panel, cards on asphalt below it ——— */
+  @media (max-width: 1099.98px) {
+    :global(html[data-story='3d']) .story__body {
+      --panel: calc(var(--header-h) + max(30vh, 190px));
+      --panel: calc(var(--header-h) + max(30svh, 190px));
+    }
+    :global(html[data-story='3d']) .story__stage { z-index: 2; pointer-events: none; background: transparent; border-top: 0; }
+    :global(html[data-story='3d']) .story__panel {
+      display: block; position: absolute; inset: 0 0 auto; height: var(--panel);
+      background: var(--asphalt); border-bottom: 2px solid var(--lime);
+    }
+    :global(html[data-story='3d']) .story__poster {
+      top: calc(var(--header-h) + 46px); height: calc(var(--panel) - var(--header-h) - 52px); object-fit: contain;
+    }
+    :global(html[data-story='3d']) .story__callouts { bottom: auto; height: var(--panel); overflow: hidden; }
+    :global(html[data-story='3d']) .story__steps { padding-top: var(--panel); }
+    :global(html[data-story='3d']) .step { min-height: calc(100vh - var(--panel)); min-height: calc(100svh - var(--panel)); align-items: flex-start; }
+    :global(html[data-story='3d']) .step__card { padding: 22px 0 34px; }
+    :global(html[data-story='3d']) .step--final { position: relative; z-index: 3; align-items: flex-start; }
+    :global(html[data-story='3d']) .final { padding: 26px 0 44px; }
+  }
+
+  @media (min-width: 720px) {
+    .story__introgrid { grid-template-columns: repeat(8, 1fr); }
+    .story__introgrid .h2 { grid-column: 1 / -1; }
+    .story__introgrid .lede { grid-column: 4 / span 5; }
+    .step__p { font-size: 1.0625rem; }
+  }
+  @media (min-width: 1100px) {
+    .story { padding-top: 120px; }
+    .story__introgrid { grid-template-columns: repeat(12, 1fr); align-items: end; padding-block: 30px 72px; }
+    .story__introgrid .h2 { grid-column: 1 / span 9; }
+    .story__introgrid .lede { grid-column: 9 / span 4; }
+    .step { padding-block: 40px; }
+    .step__card { grid-template-columns: repeat(12, 1fr); column-gap: 0; row-gap: 14px; max-width: none; align-content: start; }
+    .step__card > * { grid-column: 1 / span 5; }
+    .step__card > .step__fig { grid-column: 7 / span 6; grid-row: 1 / span 6; margin: 0; }
+    .step__num { font-size: 9rem; }
+
+    /* desktop 3D: model left, the sprayed number and the copy in the right four bays */
+    :global(html[data-story='3d']) .step { align-items: center; justify-content: flex-end; padding: 0; }
+    :global(html[data-story='3d']) .step__card {
+      width: calc(var(--bay) * 4); grid-template-columns: 1fr; padding: 0;
+    }
+    :global(html[data-story='3d']) .step__card > * { grid-column: 1; }
+    :global(html[data-story='3d']) .step__num { font-size: clamp(9rem, 14vw, 15rem); }
+    :global(html[data-story='3d']) .step--final { align-items: center; justify-content: flex-end; }
+    :global(html[data-story='3d']) .final { width: calc(var(--bay) * 5.5); }
+    :global(html[data-story='3d']) .final__t { font-size: clamp(4rem, 1rem + 6vw, 8.5rem); }
+    :global(html[data-story='3d']) .story__stage::after {
+      content: ""; position: absolute; inset: 0 0 0 auto; width: calc(var(--margin) + var(--bay) * 5.6);
+      background: linear-gradient(270deg, rgb(12 12 11 / 0.97) 64%, rgb(12 12 11 / 0));
+      pointer-events: none;
+    }
+    .story__hud { top: auto; bottom: 28px; left: var(--margin); right: auto; width: calc(var(--bay) * 6.5); z-index: 1; }
+    .story__callouts :global(.co__txt) { font-size: 11.5px; }
+  }
+</style>

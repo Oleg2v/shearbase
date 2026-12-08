@@ -11,22 +11,30 @@ import { elements, POUR_OUTLINE, CAMERA, LEVELS, type El, type Kind, type CamKey
 
 ColorManagement.enabled = false;
 
-const PAPER = '#f1efe8';
-const INK = '#16171a';
-const ACCENT = '#ff4f1f';
-const COLOR: Record<Kind, string> = {
-  soil: '#e3dfd4',
-  concrete: '#d2cfc7',
-  form: '#eadfc6',
-  steel: '#34363b',
-  hardware: '#7e838b',
-  lumber: '#e6d2ab',
-  joist: '#ead9b6',
-  pt: '#cdd0b4',
-  sheath: '#dcc59b',
-  membrane: '#cdd1cf',
-  prefab: '#50545c',
-  string: ACCENT,
+/** Colors of one visual direction. A = drawing set on paper; B = night site, hi-vis lime on asphalt. */
+export interface Theme {
+  bg: string; ink: string; siteInk: string; accent: string;
+  /** soil hatch: < 0 darkens cut faces (light theme), > 0 lightens them (dark theme) */
+  hatch: number;
+  color: Record<Kind, string>;
+}
+export const THEMES: Record<'a' | 'b', Theme> = {
+  a: {
+    bg: '#f1efe8', ink: '#16171a', siteInk: '#8f8b80', accent: '#ff4f1f', hatch: -0.16,
+    color: {
+      soil: '#e3dfd4', concrete: '#d2cfc7', form: '#eadfc6', steel: '#34363b', hardware: '#7e838b',
+      lumber: '#e6d2ab', joist: '#ead9b6', pt: '#cdd0b4', sheath: '#dcc59b', membrane: '#cdd1cf',
+      prefab: '#50545c', string: '#ff4f1f',
+    },
+  },
+  b: {
+    bg: '#0c0c0b', ink: '#e9e5da', siteInk: '#5a5852', accent: '#d4ff2a', hatch: 0.9,
+    color: {
+      soil: '#1a1a18', concrete: '#4b4a46', form: '#3a3329', steel: '#bdbdb8', hardware: '#8e908d',
+      lumber: '#5c4d36', joist: '#66573e', pt: '#454d39', sheath: '#6d5938', membrane: '#363c3e',
+      prefab: '#a3a5a7', string: '#d4ff2a',
+    },
+  },
 };
 const DROP: number[] = [0.6, 0.3, 0.6, 0, 0.8, 0.7, 1.0, 1.4];
 
@@ -55,7 +63,7 @@ const meshVert = /* glsl */ `
 
 const meshFrag = /* glsl */ `
   uniform vec3 uColor, uGlowColor;
-  uniform float uHide, uLevel, uHatch, uGlow;
+  uniform float uHide, uLevel, uHatch, uHatchK, uGlow;
   varying vec3 vN;
   varying vec3 vWp;
   varying float vE;
@@ -76,7 +84,7 @@ const meshFrag = /* glsl */ `
       // earth hatch on cut faces: 45-degree lines, constant width on screen
       float g = (vWp.y + (abs(n.x) > 0.5 ? vWp.z : vWp.x) * (n.x + n.z > 0.0 ? 1.0 : -1.0)) * 1.6;
       float d = abs(fract(g) - 0.5) / fwidth(g);
-      col *= 1.0 - 0.16 * (1.0 - clamp(d - 0.6, 0.0, 1.0));
+      col *= 1.0 + uHatchK * (1.0 - clamp(d - 0.6, 0.0, 1.0));
     }
     col = mix(col, uGlowColor, uGlow * 0.10);
     gl_FragColor = vec4(col, 1.0);
@@ -101,6 +109,7 @@ export function createScene(
   opts: {
     dpr?: number;
     region?: Region | ((vw: number, vh: number) => Region);
+    theme?: Theme;
     /** Draw only the top N CSS px of the canvas; the rest stays transparent (needs alpha). */
     clip?: () => number;
     alpha?: boolean;
@@ -109,7 +118,8 @@ export function createScene(
 ): SceneApi {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: !!opts.alpha, powerPreference: 'high-performance', preserveDrawingBuffer: !!opts.preserve });
   renderer.outputColorSpace = LinearSRGBColorSpace;
-  renderer.setClearColor(new Color(PAPER), 1);
+  const T = opts.theme ?? THEMES.a;
+  renderer.setClearColor(new Color(T.bg), 1);
   renderer.setPixelRatio(Math.min(opts.dpr ?? window.devicePixelRatio, 2));
 
   const scene = new Scene();
@@ -122,8 +132,8 @@ export function createScene(
   const siteU: StageUniforms = { reveal: { value: 1 }, drop: { value: 0 }, w: { value: 1 }, level: { value: 1e5 } };
   const hideU = new Map<number, U>();
   const glowU: U = { value: 0 };
-  const accentU = { value: new Color(ACCENT) };
-  const glowColor = vec3(ACCENT);
+  const accentU = { value: new Color(T.accent) };
+  const glowColor = vec3(T.accent);
   const lineMats: { mat: LineMaterial; stage: number }[] = [];
   const hideFor = (until?: number): U => {
     if (until === undefined) return { value: 0 };
@@ -193,9 +203,9 @@ export function createScene(
     geo.setIndex(new BufferAttribute(idx, 1));
     const mat = new ShaderMaterial({
       uniforms: {
-        uColor: { value: vec3(COLOR[g.kind]) }, uGlowColor: { value: glowColor }, uGlow: g.stage < 0 ? { value: 0 } : glowU,
+        uColor: { value: vec3(T.color[g.kind]) }, uGlowColor: { value: glowColor }, uGlow: g.stage < 0 ? { value: 0 } : glowU,
         uReveal: U.reveal, uDrop: U.drop, uW: U.w, uLevel: U.level, uHide: hide,
-        uHatch: { value: g.kind === 'soil' ? 1 : 0 },
+        uHatch: { value: g.kind === 'soil' ? 1 : 0 }, uHatchK: { value: T.hatch },
       },
       vertexShader: meshVert,
       fragmentShader: meshFrag,
@@ -219,7 +229,7 @@ export function createScene(
     const geo = new LineSegmentsGeometry();
     geo.setPositions(segs);
     geo.setAttribute('aSeq', new InstancedBufferAttribute(new Float32Array(sq), 1));
-    const mat = new LineMaterial({ color: new Color(INK).getHex(), linewidth: 1.1, transparent: true, opacity, depthWrite: false });
+    const mat = new LineMaterial({ color: new Color(T.ink).getHex(), linewidth: 1.1, transparent: true, opacity, depthWrite: false });
     mat.onBeforeCompile = (shader) => {
       Object.assign(shader.uniforms, { uReveal: U.reveal, uDrop: U.drop, uW: U.w, uLevel: U.level, uHide: hide });
       const v0 = shader.vertexShader;
@@ -259,7 +269,7 @@ export function createScene(
 
   // ——— camera ———
   let vw = 1, vh = 1;
-  const ink = new Color(INK), siteInk = new Color('#8f8b80');
+  const ink = new Color(T.ink), siteInk = new Color(T.siteInk);
   const key = (s: number): CamKey => {
     const t = Math.min(Math.max(s - 0.5, 0), CAMERA.length - 1);
     const i = Math.min(Math.floor(t), CAMERA.length - 2);

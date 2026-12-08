@@ -1,0 +1,131 @@
+---
+import Mark from '../Mark.astro';
+import { NAV } from '../../lib/site';
+---
+<header class="hb" id="top">
+  <div class="hb__row">
+    <a class="hb__brand" href="#top" aria-label="Shearbase — top of page">
+      <Mark size={28} />
+      <span class="hb__word">Shearbase</span>
+    </a>
+    <p class="hb__tag label" aria-hidden="true"><span>Foundation</span> <b>+</b> <span>Framing</span> <span class="hb__sep">/</span> <span>LA County</span></p>
+    <nav class="hb__nav" aria-label="Primary">
+      <ul role="list">
+        {NAV.map((n, i) => <li><a href={n.href}><span class="hb__i" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>{n.label}</a></li>)}
+      </ul>
+    </nav>
+    <a class="hb__cta" href="#bid">
+      <span>Request a bid</span>
+      <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 7h11M8 3l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" /></svg>
+    </a>
+    <details class="hb__menu">
+      <summary><span class="sr-only">Menu</span><span class="hb__burger" aria-hidden="true"></span></summary>
+      <nav aria-label="Mobile" data-lenis-prevent>
+        <ul role="list">
+          {NAV.map((n, i) => <li><a href={n.href}><span class="label">{String(i + 1).padStart(2, '0')}</span>{n.label}</a></li>)}
+        </ul>
+        <div class="hb__menu-foot">
+          <a class="btn btn--primary" href="#bid">
+            Request a bid
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 8h13M9.5 3.5 14 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" /></svg>
+          </a>
+          <p class="label">Concrete foundations + wood framing · Los Angeles County</p>
+        </div>
+      </nav>
+    </details>
+  </div>
+</header>
+
+<script>
+  const menu = document.querySelector<HTMLDetailsElement>('.hb__menu');
+  if (menu) {
+    menu.addEventListener('click', (e) => { if ((e.target as Element).closest('a')) menu.open = false; });
+    addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary')?.focus(); }
+    });
+  }
+</script>
+
+<style>
+  .hb {
+    position: sticky; top: 0; z-index: 50;
+    background: var(--asphalt);
+    border-bottom: 2px solid var(--bone);
+    --knock: var(--asphalt);
+  }
+  .hb__row { height: calc(var(--header-h) - 2px); display: flex; align-items: stretch; padding-left: var(--margin); }
+  .hb__brand { display: flex; align-items: center; gap: 10px; text-decoration: none; padding-right: 18px; color: var(--lime); }
+  .hb__word {
+    font-family: var(--font-display); font-weight: 900; text-transform: uppercase;
+    font-size: 1.75rem; line-height: 1; letter-spacing: 0.01em; color: var(--bone);
+    transform: translateY(1px);
+  }
+  .hb__tag { display: none; align-items: center; gap: 6px; padding: 0 18px; border-left: 1px solid var(--rule-2); }
+  .hb__tag b { color: var(--lime); font-weight: 500; }
+  .hb__sep { color: var(--bone-3); }
+  .hb__nav { display: none; margin-left: auto; }
+  .hb__nav ul { display: flex; height: 100%; margin: 0; }
+  .hb__nav a {
+    display: flex; align-items: center; gap: 6px; height: 100%; padding: 0 14px;
+    font-family: var(--font-mono); font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase;
+    text-decoration: none; border-left: 1px solid var(--rule-2);
+    transition: background-color .15s var(--ease), color .15s var(--ease);
+  }
+  .hb__i { color: var(--lime); }
+  .hb__nav a:hover { background: var(--bone); color: var(--asphalt); }
+  .hb__nav a:hover .hb__i { color: var(--asphalt); }
+  .hb__cta {
+    display: none; align-items: center; gap: 14px; padding: 0 22px;
+    background: var(--lime); color: var(--asphalt); text-decoration: none;
+    font-family: var(--font-mono); font-weight: 500; font-size: 0.8125rem; letter-spacing: 0.08em; text-transform: uppercase;
+    transition: background-color .2s var(--ease);
+  }
+  .hb__cta:hover { background: var(--bone); }
+
+  .hb__menu { margin-left: auto; }
+  .hb__menu summary {
+    list-style: none; cursor: pointer; width: var(--header-h); height: 100%;
+    display: grid; place-items: center; background: var(--lime);
+  }
+  .hb__menu summary::-webkit-details-marker { display: none; }
+  .hb__burger, .hb__burger::before, .hb__burger::after {
+    display: block; width: 22px; height: 3px; background: var(--asphalt); position: relative;
+    transition: transform .3s var(--ease), background-color .2s;
+  }
+  .hb__burger::before, .hb__burger::after { content: ""; position: absolute; left: 0; }
+  .hb__burger::before { top: -7px; }
+  .hb__burger::after { top: 7px; }
+  .hb__menu[open] .hb__burger { background: transparent; }
+  .hb__menu[open] .hb__burger::before { transform: translateY(7px) rotate(45deg); }
+  .hb__menu[open] .hb__burger::after { transform: translateY(-7px) rotate(-45deg); }
+  .hb__menu nav {
+    position: absolute; left: 0; right: 0; top: 100%;
+    height: calc(100vh - var(--header-h)); height: calc(100dvh - var(--header-h));
+    overflow-y: auto; overscroll-behavior: contain;
+    display: flex; flex-direction: column;
+    background: var(--asphalt);
+    padding: 6px var(--margin) calc(24px + env(safe-area-inset-bottom));
+  }
+  .hb__menu ul { margin: 0; }
+  .hb__menu li a {
+    display: flex; align-items: baseline; gap: 14px; padding: 10px 0 6px;
+    border-bottom: 1px solid var(--rule-2); text-decoration: none;
+    font-family: var(--font-display); font-weight: 900; text-transform: uppercase; font-size: 2.75rem; line-height: 0.95;
+  }
+  .hb__menu li .label { min-width: 2.2em; color: var(--lime); }
+  .hb__menu-foot { margin-top: auto; padding-top: 28px; display: grid; gap: 14px; }
+  :global(html:has(.hb__menu[open])) { overflow: hidden; }
+
+  @media (min-width: 720px) {
+    .hb__tag { display: flex; }
+  }
+  @media (min-width: 1100px) {
+    .hb__nav { display: block; }
+    .hb__cta { display: flex; }
+    .hb__menu { display: none; }
+    .hb__brand { min-width: calc(var(--bay) * 2); }
+  }
+  @media (min-width: 1100px) and (max-width: 1279px) {
+    .hb__tag { display: none; }
+  }
+</style>

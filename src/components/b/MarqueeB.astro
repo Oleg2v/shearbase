@@ -1,0 +1,32 @@
+---
+// Scope, sprayed on a moving band. Decorative: the same scope is in the sequence below as real text.
+const ITEMS = ['Layout', 'Footings', 'Rebar', 'Anchor bolts', 'Hold-downs', 'Slab', 'Sill plates', 'Shear walls', 'I-joists', 'Rafters', 'Roof sheathing'];
+---
+<div class="mq" aria-hidden="true">
+  <div class="mq__track">
+    {[0, 1].map(() => (
+      <div class="mq__set">
+        {ITEMS.map((t) => (<><span class="mq__t">{t}</span><span class="mq__x">+</span></>))}
+      </div>
+    ))}
+  </div>
+</div>
+
+<style>
+  .mq {
+    position: relative; z-index: 1; overflow: hidden;
+    background: var(--lime); color: var(--asphalt);
+    border-block: 2px solid var(--asphalt);
+  }
+  .mq__track { display: flex; width: max-content; }
+  .mq__set { display: flex; align-items: center; flex: none; padding-block: 10px 6px; }
+  .mq__t {
+    font-family: var(--font-display); font-weight: 900; text-transform: uppercase;
+    font-size: clamp(2rem, 1.4rem + 2.4vw, 3.75rem); line-height: 0.9; white-space: nowrap;
+  }
+  .mq__x { font-family: var(--font-mono); font-size: 1.25rem; margin-inline: 0.9em; transform: translateY(-0.1em); }
+  @media (prefers-reduced-motion: no-preference) {
+    .mq__track { animation: mq 38s linear infinite; }
+  }
+  @keyframes mq { to { transform: translateX(-50%); } }
+</style>

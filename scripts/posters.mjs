@@ -1,6 +1,6 @@
 // Stills and images rendered from the real 3D scene, so the static story, the OG card and the
 // favicons all come from one source. Needs a running preview: npm run build && npx astro preview
-// Run: node scripts/posters.mjs [http://localhost:4321]
+// Run: node scripts/posters.mjs [http://localhost:4321] [a|b]   (b: night stills for direction B only)
 import { createRequire } from 'node:module';
 import { writeFile, mkdir, readFile } from 'node:fs/promises';
 import sharp from 'sharp';
@@ -9,7 +9,9 @@ let pw;
 try { pw = require('playwright'); } catch { pw = require('/opt/node22/lib/node_modules/playwright'); }
 
 const base = process.argv[2] ?? 'http://localhost:4321';
-await mkdir('public/story', { recursive: true });
+const theme = process.argv[3] === 'b' ? 'b' : 'a';
+const stillDir = theme === 'b' ? 'public/story/b' : 'public/story';
+await mkdir(stillDir, { recursive: true });
 await mkdir('public/og', { recursive: true });
 
 const browser = await pw.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
@@ -19,17 +21,19 @@ await page.mouse.wheel(0, 2);
 await page.waitForFunction(() => typeof window.__sbPoster === 'function', null, { timeout: 30000 });
 
 const shot = (s, camS, w, h, region) =>
-  page.evaluate(([s, camS, w, h, region]) => window.__sbPoster(s, camS, w, h, region), [s, camS, w, h, region]);
+  page.evaluate(([s, camS, w, h, region, theme]) => window.__sbPoster(s, camS, w, h, region, theme), [s, camS, w, h, region, theme]);
 const png = (url) => Buffer.from(url.split(',')[1], 'base64');
 const center = { fx: 1.12, cx: 0, fy: 1.08, cy: 0.03 };
 
 // stage-0: the site before work starts; stage-N: stage N complete, framed as it was built
 for (let i = 0; i <= 8; i++) {
   const buf = png(await shot(i, i <= 5 ? 3.5 : 7.5, 1200, 900, center));
-  const out = `public/story/stage-${i}.webp`;
+  const out = `${stillDir}/stage-${i}.webp`;
   await sharp(buf).webp({ quality: 82, effort: 6 }).toFile(out);
   console.log(out);
 }
+
+if (theme === 'b') { await browser.close(); process.exit(0); }
 
 // OG card: finished frame on the right, wordmark and tagline on the left.
 const og = png(await shot(8, 8.2, 1200, 630, { fx: 0.5, cx: 0.42, fy: 0.8, cy: -0.02 }));

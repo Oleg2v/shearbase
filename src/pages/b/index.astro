@@ -1,0 +1,24 @@
+---
+// Design direction B, for review next to A. Not indexed; canonical points at the real home page.
+import BaseB from '../../layouts/BaseB.astro';
+import HeaderB from '../../components/b/HeaderB.astro';
+import HeroB from '../../components/b/HeroB.astro';
+import MarqueeB from '../../components/b/MarqueeB.astro';
+import FactsB from '../../components/b/FactsB.astro';
+import StoryB from '../../components/b/StoryB.astro';
+import FooterB from '../../components/b/FooterB.astro';
+
+const title = 'Foundation & Framing Contractor in Los Angeles | Shearbase';
+const description =
+  'Concrete foundations and wood framing for GCs and developers in Los Angeles County. One subcontractor from layout to roof sheathing. Send plans for a bid.';
+---
+<BaseB title={title} description={description} path="/b/" canonicalPath="/" noindex>
+  <HeaderB />
+  <main id="main">
+    <HeroB />
+    <MarqueeB />
+    <FactsB />
+    <StoryB />
+  </main>
+  <FooterB />
+</BaseB>

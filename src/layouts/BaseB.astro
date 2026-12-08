@@ -1,0 +1,25 @@
+---
+// Direction B "Site": night pour, hi-vis lime on asphalt, stencil type.
+import '../styles/global-b.css';
+import Head from '../components/Head.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  path?: string;
+  jsonld?: string;
+  noindex?: boolean;
+  canonicalPath?: string;
+}
+const props = Astro.props;
+---
+<!doctype html>
+<html lang="en-US" dir="ltr" class="b">
+  <head>
+    <Head {...props} fonts={['/fonts/b/stencil-var.woff2', '/fonts/b/geist-var.woff2']} themeColor="#0c0c0b" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <slot />
+  </body>
+</html>

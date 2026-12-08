@@ -1,4 +1,4 @@
-"""Subset the two brand fonts to the glyphs the site uses and trim variable axes.
+"""Subset the brand fonts (direction A, and direction B under public/fonts/b) to the glyphs the site uses and trim variable axes.
 
 Run: python3 scripts/subset-fonts.py
 Output: public/fonts/*.woff2 (committed; rerun only when fonts or charset change).
@@ -16,9 +16,9 @@ UNICODES = list(range(0x20, 0x7F)) + [
     0x2264, 0x2265, 0x00BD, 0x00BC, 0x00BE, 0x2044,
 ]
 
-def build(src, dst, axes):
+def build(src, dst, axes, subset_first=False):
     font = TTFont(src, lazy=False)
-    if axes:
+    if axes and not subset_first:
         font = instancer.instantiateVariableFont(font, axes)
     opts = subset.Options()
     opts.flavor = "woff2"
@@ -30,6 +30,8 @@ def build(src, dst, axes):
     cmap = font.getBestCmap()
     sub.populate(unicodes=[u for u in UNICODES if u in cmap])
     sub.subset(font)
+    if axes and subset_first:
+        font = instancer.instantiateVariableFont(font, axes)
     font.flavor = "woff2"
     font.save(dst)
     import os
@@ -39,3 +41,11 @@ build(f"{FS}/archivo/files/archivo-latin-wdth-normal.woff2", "public/fonts/archi
       {"wght": (400, 720), "wdth": (100, 125)})
 build(f"{FS}/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2", "public/fonts/jetbrains-mono-500.woff2",
       {"wght": 500})
+
+# Direction B: stencil display (heavy weights only), Geist text, Geist Mono labels.
+import os
+os.makedirs("public/fonts/b", exist_ok=True)
+build(f"{FS}/big-shoulders-stencil-display/files/big-shoulders-stencil-display-latin-wght-normal.woff2",
+      "public/fonts/b/stencil-var.woff2", {"wght": (500, 900)}, subset_first=True)
+build(f"{FS}/geist/files/geist-latin-wght-normal.woff2", "public/fonts/b/geist-var.woff2", {"wght": (400, 600)}, subset_first=True)
+build(f"{FS}/geist-mono/files/geist-mono-latin-wght-normal.woff2", "public/fonts/b/geist-mono-500.woff2", {"wght": 500}, subset_first=True)
