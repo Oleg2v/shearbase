@@ -145,7 +145,8 @@ export function createSpecimen(canvas: HTMLCanvasElement, opts: { dpr?: number; 
   const rim = new DirectionalLight('#c8d0ff', 0.9);
   scene.add(rim, rim.target);
 
-  const catcher = new Mesh(new PlaneGeometry(400, 400), new ShadowMaterial({ color: '#070b3d', opacity: 0.22 }));
+  const shadowMat = new ShadowMaterial({ color: '#070b3d', opacity: 0.22 });
+  const catcher = new Mesh(new PlaneGeometry(400, 400), shadowMat);
   catcher.rotation.x = -Math.PI / 2;
   catcher.receiveShadow = true;
   scene.add(catcher);
@@ -178,12 +179,16 @@ export function createSpecimen(canvas: HTMLCanvasElement, opts: { dpr?: number; 
     return (Math.abs(el[1]) * p.s[0] + Math.abs(el[5]) * p.s[1] + Math.abs(el[9]) * p.s[2]) / 2;
   });
   const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  // The stack opens one joint at a time, in build order: over explode 0..1 there are nine equal steps,
+  // and in step j everything above layer j rises by that joint's gap (step 8 only holds on the roof).
+  // explode = 1 is the fully opened stack, as before.
+  const GAP = LAYER_LIFT.slice(1).map((y, j) => y - LAYER_LIFT[j]);
   const liftAt = (lay: number, x: number) => {
-    // upper layers leave a touch earlier, so the stack opens like a spring rather than a block
-    const t = Math.min(Math.max((x - (8 - lay) * 0.025) / (1 - 8 * 0.025), 0), 1);
-    return LAYER_LIFT[lay] * ease(t);
+    const s = x * 9;
+    let y = 0;
+    for (let j = 0; j < lay; j++) y += GAP[j] * ease(Math.min(Math.max((s - j - 0.04) / 0.62, 0), 1));
+    return y;
   };
-
   let vw = 1, vh = 1;
   let last = '';
   const pose: Pose = { spin: 0, el: 0.25, explode: 0, stage: 7, region: { cx: 0, cy: 0, fx: 1, fy: 1 } };
@@ -201,6 +206,10 @@ export function createSpecimen(canvas: HTMLCanvasElement, opts: { dpr?: number; 
       b.mesh.instanceMatrix.needsUpdate = true;
     }
     catcher.position.y = BOUNDS.yMin - 0.002;
+    // the floor shadow belongs to the model standing on the ground: it goes as soon as the stack lifts
+    const off = Math.min(Math.max(pose.explode * 9 / 0.3, 0), 1);
+    shadowMat.opacity = 0.22 * (1 - off * off * (3 - 2 * off));
+    catcher.visible = shadowMat.opacity > 0.002;
   }
 
   /** Height range of what is shown, for framing. Spin is left out on purpose: the frame stays still while it turns. */
