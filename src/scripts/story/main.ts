@@ -41,8 +41,9 @@ export function start(root: HTMLElement) {
   };
   const region = (_vw: number, vh: number): Region => {
     if (!panelH) return { fx: 0.6, cx: 0.38, fy: 0.8, cy: -0.04 };
-    const top = Math.min(hudBottom + 12, panelH * 0.5), free = panelH - top - 12;
-    return { fx: 0.94, cx: 0, fy: (free / vh) * 0.96, cy: 1 - (2 * (top + free / 2)) / vh };
+    const top = Math.min(hudBottom + 8, panelH * 0.5), free = panelH - top - 8;
+    // r is a loose bound: on a short, wide panel the model can run a little past it and still fit
+    return { fx: 0.96, cx: 0, fy: (free / vh) * 1.15, cy: 1 - (2 * (top + free / 2)) / vh };
   };
   let api: SceneApi;
   try {
@@ -165,7 +166,8 @@ export function start(root: HTMLElement) {
         if (!c.w) c.w = c.txt.offsetWidth || c.text.length * 7.4 + 16;
         const p = api.project(c.p);
         const flip = p.x + 30 + c.w > cw - 12;
-        live.push({ c, x: p.x, y: p.y, bx: flip ? p.x - 30 - c.w : p.x + 30, by: p.y - 46, flip });
+        const bx = Math.min(Math.max(flip ? p.x - 30 - c.w : p.x + 30, 12), cw - 12 - c.w); // keep clear of the screen edges
+        live.push({ c, x: p.x, y: p.y, bx, by: p.y - 46, flip });
       }
       if (on !== c.on) { c.on = on; c.el.classList.toggle('on', on); }
     }
@@ -185,6 +187,14 @@ export function start(root: HTMLElement) {
       if (!d) continue;
       b.by = Math.min(b.by, d.y - BOX - 12);
       for (const a of live) if (a !== b && overlapX(a, b) && Math.abs(a.by - b.by) < 30) b.by = a.by - 30;
+    }
+    // Phones/tablets: the HUD sits at the top of the panel; labels stay below it.
+    if (panelH) {
+      for (const b of live) b.by = Math.max(b.by, hudBottom + 6);
+      live.sort((a, b) => a.by - b.by);
+      for (let i = 1; i < live.length; i++) {
+        for (let j = 0; j < i; j++) if (overlapX(live[j], live[i]) && live[i].by < live[j].by + 30) live[i].by = live[j].by + 30;
+      }
     }
     for (const l of live) {
       const tx = l.bx - l.x, ty = l.by - l.y;

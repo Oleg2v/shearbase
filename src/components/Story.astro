@@ -238,7 +238,13 @@ const POSTER_W = 1200, POSTER_H = 900;
   /* ——— 3D, phones and tablets: the model gets a fixed panel at the top; cards read on plain paper below it
      and slide under the panel, so text never sits on top of the drawing. ——— */
   @media (max-width: 1099.98px) {
-    :global(html[data-story='3d']) .story__body { --panel: 54vh; --panel: 54svh; }
+    /* the model takes ~30% of the screen below the title block; never less than 190px of drawing room */
+    :global(html[data-story='3d']) .story__body {
+      --panel: calc(var(--header-h) + max(30vh, 190px));
+      --panel: calc(var(--header-h) + max(30svh, 190px));
+    }
+    :global(html[data-story='3d']) .story__hud { top: calc(var(--header-h) + 10px); gap: 7px; }
+    :global(html[data-story='3d']) .hud__bar, :global(html[data-story='3d']) .hud__tick { height: 7px; }
     :global(html[data-story='3d']) .story__stage {
       z-index: 2; pointer-events: none; background: transparent; border-top: 0;
     }
@@ -247,7 +253,7 @@ const POSTER_W = 1200, POSTER_H = 900;
       background: var(--paper); border-bottom: 1px solid var(--ink);
     }
     :global(html[data-story='3d']) .story__poster {
-      top: calc(var(--header-h) + 64px); height: calc(var(--panel) - var(--header-h) - 72px); object-fit: contain;
+      top: calc(var(--header-h) + 46px); height: calc(var(--panel) - var(--header-h) - 52px); object-fit: contain;
     }
     :global(html[data-story='3d']) .story__callouts { bottom: auto; height: var(--panel); overflow: hidden; }
     :global(html[data-story='3d']) .story__steps { padding-top: var(--panel); }
