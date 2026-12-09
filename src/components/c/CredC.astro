@@ -1,69 +1,90 @@
 ---
-// Credentials a GC checks at prequalification, as a ledger. Unconfirmed facts render as dashed placeholders.
+// Credentials a GC checks at prequalification, laid out as the sheet itself: a paper form on the dark band,
+// one field per fact. Unconfirmed facts render as dashed placeholders.
 import Ph from '../Ph.astro';
 import { FACTS } from '../../lib/site';
 const arrow = `<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>`;
-const ROWS = [
-  { k: 'CSLB license', v: FACTS.license },
-  { k: 'Classifications', v: FACTS.licenseClasses },
-  { k: 'General liability', v: FACTS.glLimits },
-  { k: 'Workers’ comp', v: FACTS.workersComp },
-  { k: 'Bid turnaround', v: FACTS.bidTurnaround },
-  { k: 'Crews', v: FACTS.crews },
-  { k: 'Service area', v: FACTS.serviceArea },
+const FIELDS = [
+  { k: 'CSLB license', v: FACTS.license, wide: false },
+  { k: 'Classifications', v: FACTS.licenseClasses, wide: false },
+  { k: 'General liability', v: FACTS.glLimits, wide: false },
+  { k: 'Workers’ comp', v: FACTS.workersComp, wide: false },
+  { k: 'Bid turnaround', v: FACTS.bidTurnaround, wide: false },
+  { k: 'Crews', v: FACTS.crews, wide: false },
+  { k: 'Service area', v: FACTS.serviceArea, wide: true },
+  { k: 'Scope', v: 'Concrete foundations and wood framing, one subcontract', wide: true },
 ];
 ---
 <section class="cr ink" id="prequal" aria-labelledby="cr-h">
   <div class="wrap cr__grid">
     <div class="cr__head">
-      <p class="label kicker rv"><span class="dot"></span>04 — Credentials</p>
-      <h2 class="h2 rv" id="cr-h">Credentials, <br /><em>on&nbsp;file.</em></h2>
+      <p class="label kicker rv">Credentials</p>
+      <h2 class="h2 rv" id="cr-h">What a GC checks <span class="m">before a sub goes on the bid list.</span></h2>
       <p class="lede rv">
-        License, insurance and turnaround: the first things a general contractor checks before a subcontractor
-        goes on the bid list. The package goes out on request.
+        License, insurance and turnaround, on one sheet. The full prequal package, with certificates, goes out on
+        request.
       </p>
       <a class="btn btn--cream rv" href="#bid">Request the prequal package <span set:html={arrow} /></a>
     </div>
-    <dl class="cr__list">
-      {ROWS.map((r, i) => (
-        <div class="cr__row rv">
-          <dt><span class="label cr__i">0{i + 1}</span><span class="cr__k">{r.k}</span></dt>
-          <dd><Ph v={r.v} /></dd>
+
+    <div class="sheet rv">
+      <div class="sheet__head">
+        <svg width="34" height="34" viewBox="0 0 30 30" aria-hidden="true">
+          <circle cx="15" cy="15" r="14.25" fill="none" stroke="#111214" stroke-opacity=".2" stroke-width="1.2" />
+          <path d="M5 13.2a10 10 0 0 1 20 0Z" fill="#ffb35c" />
+          <path d="M5 16.8h20a10 10 0 0 1-20 0Z" fill="#5b9dff" />
+        </svg>
+        <div>
+          <p class="sheet__t">Subcontractor prequalification</p>
+          <p class="label">Shearbase · Foundations + framing</p>
         </div>
-      ))}
-    </dl>
+      </div>
+      <dl class="sheet__f">
+        {FIELDS.map((f) => (
+          <div class={f.wide ? 'is-wide' : undefined}>
+            <dt class="label">{f.k}</dt>
+            <dd><Ph v={f.v} /></dd>
+          </div>
+        ))}
+      </dl>
+      <p class="sheet__foot label">Certificates of insurance and license copy sent with the package</p>
+    </div>
   </div>
 </section>
 
 <style>
-  .cr { padding-block: 96px 104px; border-radius: 28px 28px 0 0; }
-  .cr__grid { display: grid; gap: 56px; }
+  .cr { padding-block: 104px 112px; }
+  .cr__grid { display: grid; gap: 48px; }
   .cr__head { display: grid; gap: 22px; justify-items: start; align-content: start; }
-  .cr__head .btn { margin-top: 10px; }
-  .cr__list { display: grid; border-top: 1px solid var(--line-ink); }
-  .cr__row {
-    position: relative; display: grid; gap: 10px; padding-block: 22px 20px;
-    border-bottom: 1px solid var(--line-ink);
+  .cr__head .btn { margin-top: 8px; }
+
+  .sheet {
+    position: relative; color: var(--text); background: #f7f5f0; border-radius: 6px;
+    padding: 22px 20px 18px; box-shadow: 0 40px 80px -40px rgb(0 0 0 / 0.8), 0 0 0 1px rgb(0 0 0 / 0.2);
   }
-  /* the level line: runs across the row under the pointer */
-  .cr__row::after {
-    content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px;
-    background: linear-gradient(90deg, var(--laser), rgb(255 91 36 / 0));
-    transform: scaleX(0); transform-origin: 0 50%; transition: transform 0.8s var(--ease);
+  .sheet__head { display: flex; align-items: center; gap: 14px; padding-bottom: 18px; border-bottom: 2px solid var(--text); }
+  .sheet__t { font-size: 1.1875rem; font-weight: 680; letter-spacing: -0.02em; line-height: 1.2; }
+  .sheet .label { color: var(--text-2); }
+  .sheet__f { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .sheet__f div { display: grid; gap: 8px; align-content: start; padding: 14px 12px 16px 0; border-bottom: 1px solid var(--line); }
+  .sheet__f .is-wide { grid-column: 1 / -1; }
+  .sheet__f dd { font-size: 1rem; font-weight: 500; line-height: 1.35; }
+  .sheet__f dd :global(.ph) { color: var(--laser-ink); font-size: 0.8125rem; }
+  .sheet__foot { padding-top: 14px; text-transform: none; letter-spacing: 0.01em; font-weight: 500; }
+
+  @media (min-width: 560px) {
+    .sheet__f { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .sheet__f div:nth-child(odd):not(.is-wide) { border-right: 1px solid var(--line); }
+    .sheet__f div:nth-child(even):not(.is-wide) { padding-left: 14px; }
   }
-  .cr__row:hover::after { transform: scaleX(1); }
-  .cr__row dt { display: flex; align-items: baseline; gap: 14px; }
-  .cr__i { min-width: 2ch; }
-  .cr__k { font-size: clamp(1.625rem, 1.2rem + 1.6vw, 2.75rem); font-weight: 500; letter-spacing: -0.035em; line-height: 1.05; }
-  .cr__row dd { font-size: 1.125rem; color: var(--on-ink); }
-  .cr__row dd :global(.ph) { color: var(--amber); font-size: 0.8125rem; }
-  @media (min-width: 760px) {
-    .cr__row { grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 24px; padding-block: 26px 24px; }
-    .cr__row dd { text-align: right; }
+  @media (min-width: 720px) {
+    .sheet { padding: 30px 34px 22px; }
   }
   @media (min-width: 1100px) {
-    .cr { padding-block: 144px; border-radius: 40px 40px 0 0; }
-    .cr__grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 80px; align-items: start; }
-    .cr__head { position: sticky; top: calc(var(--header-h) + 40px); }
+    .cr { padding-block: 144px; }
+    .cr__grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 80px; align-items: center; }
+    .sheet { transform: rotate(-1.2deg); transition: transform 0.8s var(--ease), box-shadow 0.8s var(--ease); }
+    .sheet:hover { transform: rotate(0deg) translateY(-4px); }
+    :global(html.rv-on) .sheet.rv:not(.is-in) { transform: rotate(-4deg) translate3d(0, 40px, 0); }
   }
 </style>

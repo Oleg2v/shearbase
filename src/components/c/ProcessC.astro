@@ -1,38 +1,30 @@
 ---
-// Process: four cards that stack as the page scrolls, each pinned a little lower than the one before,
-// so the finished stack reads like a sheet set: send, bid, build, inspect.
+// Process: four steps strung on one level line, a node at each. The line draws itself across when the
+// row comes into view. Phones get the same line running down the left edge.
 import Ph from '../Ph.astro';
 import { FACTS } from '../../lib/site';
-const CARDS = [
-  { n: '01', k: 'Send', t: 'Send the plans', d: 'Structural drawings are enough to start. Architectural and civil sheets help, but they are not needed for a first number.', fact: { l: 'Bids to', v: FACTS.email } },
-  { n: '02', k: 'Bid', t: 'One bid for both trades', d: 'Concrete and framing priced together, as one subcontract, from the same set of drawings, with the exclusions written out.', fact: { l: 'Back in', v: FACTS.bidTurnaround } },
-  { n: '03', k: 'Build', t: 'Footing to roof sheathing', d: 'One crew on the lot from layout to the roof diaphragm, on one schedule, with one person to call about either trade.', fact: { l: 'Crews', v: FACTS.crews } },
-  { n: '04', k: 'Inspect', t: 'Signed off at each stage', d: 'The foundation before the pour, shear wall nailing before cover, then the frame. Inspected by LADBS or LA County Building & Safety.', fact: { l: 'Area', v: FACTS.serviceArea } },
+const STEPS = [
+  { k: 'Send', t: 'Send the plans', d: 'Structural drawings are enough to start. Architectural and civil sheets help, but they are not needed for a first number.', fact: { l: 'Bids to', v: FACTS.email } },
+  { k: 'Bid', t: 'One bid for both trades', d: 'Concrete and framing priced together, as one subcontract, from the same set of drawings, with the exclusions written out.', fact: { l: 'Back in', v: FACTS.bidTurnaround } },
+  { k: 'Build', t: 'Footing to roof sheathing', d: 'One crew on the lot from layout to the roof diaphragm, on one schedule, with one person to call about either trade.', fact: { l: 'Crews', v: FACTS.crews } },
+  { k: 'Inspect', t: 'Signed off at each stage', d: 'The foundation before the pour, shear wall nailing before cover, then the frame, by LADBS or LA County Building & Safety.', fact: { l: 'Area', v: FACTS.serviceArea } },
 ];
 ---
 <section class="pr" id="process" aria-labelledby="pr-h">
   <div class="wrap">
     <div class="shead">
-      <p class="label kicker rv"><span class="dot"></span>03 — Process</p>
-      <h2 class="h2 rv" id="pr-h">Plans in. <br /><em>Frame up.</em></h2>
-      <p class="lede rv">Four steps between a set of structural drawings and a frame that is ready for the next trades.</p>
+      <p class="label kicker rv">Process</p>
+      <h2 class="h2 rv" id="pr-h">How a bid turns into a frame, <span class="m">in four steps.</span></h2>
     </div>
 
-    <ol class="stack">
-      {CARDS.map((c, i) => (
-        <li class={`card card--${i}`} style={`--i:${i}`}>
-          <div class="card__top">
-            <span class="label">Step {c.n} · {c.k}</span>
-            <span class="label card__of">{c.n} / 04</span>
-          </div>
-          <div class="card__main">
-            <span class="card__n" aria-hidden="true">{c.n}</span>
-            <div class="card__txt">
-              <h3 class="card__t">{c.t}</h3>
-              <p class="card__d">{c.d}</p>
-              <p class="card__f"><span class="label">{c.fact.l}</span><Ph v={c.fact.v} /></p>
-            </div>
-          </div>
+    <ol class="line rv" role="list">
+      {STEPS.map((s, i) => (
+        <li class="st" style={`--i:${i}`}>
+          <span class="st__node" aria-hidden="true"></span>
+          <p class="label st__k"><span class="num">{i + 1}</span> · {s.k}</p>
+          <h3 class="st__t">{s.t}</h3>
+          <p class="st__d">{s.d}</p>
+          <p class="st__f"><span class="label">{s.fact.l}</span> <Ph v={s.fact.v} /></p>
         </li>
       ))}
     </ol>
@@ -40,40 +32,33 @@ const CARDS = [
 </section>
 
 <style>
-  .pr { padding-block: 96px 112px; }
-  .stack { list-style: none; margin: 56px 0 0; padding: 0; display: grid; gap: 16px; }
-  .card {
-    position: sticky; top: calc(var(--header-h) + 16px + var(--i) * 18px);
-    display: grid; gap: 40px; align-content: space-between;
-    min-height: 400px; padding: 22px 22px 26px; border-radius: var(--r);
-    background: var(--card); border: 1px solid var(--line);
-    box-shadow: 0 -18px 40px -28px rgb(17 18 20 / 0.28);
-    transform-origin: 50% 0;
+  .pr { padding-block: 104px 112px; }
+  .line { position: relative; display: grid; gap: 36px; margin: 56px 0 0; padding: 0 0 0 30px; list-style: none; }
+  /* the level line */
+  .line::before {
+    content: ""; position: absolute; left: 6px; top: 8px; bottom: 8px; width: 2px;
+    background: var(--laser); box-shadow: 0 0 10px rgb(255 91 36 / 0.45);
+    transform-origin: 50% 0; transition: transform 1.6s var(--ease) 0.2s;
   }
-  .card--1 { background: #e9e6df; }
-  .card--2 { background: var(--ink-3); color: var(--on-ink); border-color: var(--line-ink); }
-  .card--3 { background: var(--ink); color: var(--on-ink); border-color: var(--line-ink); }
-  .card--2 .label, .card--3 .label { color: var(--on-ink-2); }
-  .card__top { display: flex; justify-content: space-between; gap: 16px; padding-bottom: 14px; border-bottom: 1px solid currentColor; border-bottom-color: color-mix(in srgb, currentColor 14%, transparent); }
-  .card__main { display: grid; gap: 20px; align-items: end; }
-  .card__n {
-    font-family: var(--serif); font-style: italic; font-weight: 400;
-    font-size: clamp(7rem, 4rem + 14vw, 16rem); line-height: 0.74; letter-spacing: -0.04em;
-    background: var(--ember); -webkit-background-clip: text; background-clip: text; color: transparent;
-    padding-right: 0.06em;
+  :global(html.rv-on) .line:not(.is-in)::before { transform: scaleY(0); }
+  .st { position: relative; display: grid; gap: 10px; align-content: start; }
+  .st__node {
+    position: absolute; left: -30px; top: 2px; width: 14px; height: 14px; border-radius: 50%;
+    background: var(--paper); border: 2px solid var(--laser);
+    transition: background-color 0.4s var(--ease) calc(0.5s + var(--i) * 0.25s);
   }
-  .card--0 .card__n, .card--1 .card__n { background: linear-gradient(180deg, #2a2c31, #111214); -webkit-background-clip: text; background-clip: text; }
-  .card__txt { display: grid; gap: 12px; max-width: 34rem; }
-  .card__t { font-size: clamp(1.75rem, 1.25rem + 1.6vw, 2.75rem); font-weight: 500; letter-spacing: -0.035em; line-height: 1.02; }
-  .card__d { font-size: 1.0625rem; line-height: 1.55; color: var(--text-2); text-wrap: pretty; }
-  .card--2 .card__d, .card--3 .card__d { color: var(--on-ink-2); }
-  .card__f { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 6px; font-size: 1.0625rem; }
+  :global(html.rv-on) .line.is-in .st__node, :global(html:not(.rv-on)) .st__node { background: var(--laser); }
+  .st__k { color: var(--laser-ink); }
+  .st__t { font-size: clamp(1.375rem, 1.15rem + 0.7vw, 1.75rem); font-weight: 660; letter-spacing: -0.03em; line-height: 1.1; }
+  .st__d { font-size: 0.9875rem; line-height: 1.55; color: var(--text-2); text-wrap: pretty; }
+  .st__f { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 4px; font-size: 0.9375rem; font-weight: 500; }
 
   @media (min-width: 1000px) {
     .pr { padding-block: 144px 160px; }
-    .stack { margin-top: 88px; gap: 24px; }
-    .card { min-height: 460px; padding: 28px 36px 40px; top: calc(var(--header-h) + 28px + var(--i) * 22px); }
-    .card__main { grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: 48px; }
-    .card__n { font-size: clamp(12rem, 4rem + 13vw, 19rem); }
+    .line { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; margin-top: 88px; padding: 34px 0 0; }
+    .line::before { left: 0; right: 0; top: 6px; bottom: auto; width: auto; height: 2px; transform-origin: 0 50%; }
+    :global(html.rv-on) .line:not(.is-in)::before { transform: scaleX(0); }
+    .st__node { left: 0; top: -34px; }
+    .st { padding-right: 8px; }
   }
 </style>

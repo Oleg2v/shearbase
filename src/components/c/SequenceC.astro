@@ -1,56 +1,55 @@
 ---
-// The dark band: a slow run of the members in big type, then the eight stages as an instrument panel:
-// pick a stage on the left, the same corner at the end of that stage on the right, with its inspection.
+// The order of work as a schedule bar: eight stages side by side, the three inspections flagged where they
+// fall. Pick a stage (or drag along the bar) to see the corner at the end of it.
 import { STEPS } from '../../lib/sequence';
-const WORDS = ['Footings', 'Slabs', 'Anchor bolts', 'Shear walls', 'I-joists', 'Rafters'];
+const START = 2;
 ---
 <section class="sq ink" id="sequence" aria-labelledby="sq-h">
-  <div class="words" aria-hidden="true">
-    {[0, 1].map(() => (
-      <p class="words__run">{WORDS.map((w, i) => (i % 2 ? <em>{w}</em> : <span>{w}</span>))}</p>
-    ))}
-  </div>
-
   <div class="wrap">
     <div class="shead">
-      <p class="label kicker rv"><span class="dot"></span>02 — Sequence</p>
-      <h2 class="h2 rv" id="sq-h">Eight stages. <br /><em>Three inspections.</em></h2>
+      <p class="label kicker rv">Sequence</p>
+      <h2 class="h2 rv" id="sq-h">The order of work, <span class="m">and the three points where the inspector signs off.</span></h2>
       <p class="lede rv">
         From the first string line to the last sheet of roof sheathing, the same subcontractor is on the lot.
-        Pick a stage to see the corner at the end of it.
+        Pick a stage, or drag along the schedule.
       </p>
     </div>
 
-    <div class="tool rv">
-      <div class="tool__list">
-        <p class="label tool__h"><span class="tool__n">1</span>Stage</p>
-        <div class="tool__tabs" role="tablist" aria-label="Stages" aria-orientation="vertical">
-          {STEPS.map((s, i) => (
-            <button class="tab" role="tab" type="button" id={`sq-t${i}`} aria-controls={`sq-p${i}`} aria-selected={i === 2 ? 'true' : 'false'} tabindex={i === 2 ? 0 : -1}>
-              <span class="tab__n">0{i + 1}</span>
-              <span class="tab__t">{s.t}</span>
-              {s.inspect && <><span class="tab__i" aria-hidden="true">Insp.</span><span class="sr-only">, inspection</span></>}
-            </button>
-          ))}
-        </div>
-        <div class="tool__foot" aria-hidden="true">
-          <div class="prog">{STEPS.map(() => <i></i>)}</div>
-          <p class="label"><span class="tab__i">Insp.</span> Inspection by LADBS or LA County Building &amp; Safety</p>
-        </div>
-      </div>
-      <div class="tool__view">
+    <div class="sched rv">
+      <div class="bar" role="tablist" aria-label="Stages">
         {STEPS.map((s, i) => (
-          <div class="pane" role="tabpanel" id={`sq-p${i}`} aria-labelledby={`sq-t${i}`} hidden={i !== 2}>
+          <button class={`seg${i <= START ? ' is-done' : ''}${s.inspect ? ' has-insp' : ''}`} role="tab" type="button" id={`sq-t${i}`}
+            aria-controls={`sq-p${i}`} aria-selected={i === START ? 'true' : 'false'} tabindex={i === START ? 0 : -1}>
+            <span class="seg__n num">0{i + 1}</span>
+            <span class="seg__bar"><i></i></span>
+            <span class="seg__t">{s.t}</span>
+            {s.inspect && <span class="seg__flag" aria-hidden="true">Inspection</span>}
+            {s.inspect && <span class="sr-only">, inspection</span>}
+          </button>
+        ))}
+      </div>
+
+      <div class="view">
+        {STEPS.map((s, i) => (
+          <div class="pane" role="tabpanel" id={`sq-p${i}`} aria-labelledby={`sq-t${i}`} hidden={i !== START}>
+            <div class="pane__img">
+              <img src={`/specimen/stage-${i + 1}.webp`} width="800" height="1000" loading="lazy" decoding="async" alt={s.alt} />
+            </div>
             <div class="pane__body">
-              <p class="label"><span class="tool__n">2</span>Stage 0{i + 1} of 08</p>
+              <p class="label num">Stage 0{i + 1} of 08</p>
               <h3 class="pane__t">{s.t}</h3>
               <p class="muted">{s.p}</p>
               {s.inspect && (
                 <p class="pane__ins"><span class="label">Inspection · {s.inspect.when}</span>{s.inspect.what}</p>
               )}
-            </div>
-            <div class="pane__img">
-              <img src={`/specimen/stage-${i + 1}.webp`} width="800" height="1000" loading="lazy" decoding="async" alt={s.alt} />
+              <div class="pane__nav">
+                <button type="button" class="nb" data-go="-1" aria-label="Previous stage" disabled={i === 0}>
+                  <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H3M7 4L3 8l4 4" fill="none" stroke="currentColor" stroke-width="1.6" /></svg>
+                </button>
+                <button type="button" class="nb" data-go="1" aria-label="Next stage" disabled={i === STEPS.length - 1}>
+                  <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" /></svg>
+                </button>
+              </div>
             </div>
           </div>
         ))}
@@ -60,112 +59,113 @@ const WORDS = ['Footings', 'Slabs', 'Anchor bolts', 'Shear walls', 'I-joists', '
 </section>
 
 <script>
-  const tabs = [...document.querySelectorAll<HTMLButtonElement>('.sq .tab')];
-  const panes = [...document.querySelectorAll<HTMLElement>('.sq .pane')];
-  const bars = [...document.querySelectorAll<HTMLElement>('.sq .prog i')];
-  bars.forEach((b, j) => b.classList.toggle('on', j <= 2));
-  const show = (i: number, focus = false) => {
-    tabs.forEach((t, j) => { const on = i === j; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; });
-    panes.forEach((p, j) => { p.hidden = i !== j; });
-    bars.forEach((b, j) => b.classList.toggle('on', j <= i));
-    if (focus) tabs[i].focus();
-    tabs[i].scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
-  };
-  tabs.forEach((t, i) => {
-    t.addEventListener('click', () => show(i));
-    t.addEventListener('keydown', (e) => {
-      const k = e.key, n = tabs.length, cur = tabs.indexOf(document.activeElement as HTMLButtonElement);
-      const next = k === 'ArrowDown' || k === 'ArrowRight' ? (cur + 1) % n : k === 'ArrowUp' || k === 'ArrowLeft' ? (cur - 1 + n) % n : k === 'Home' ? 0 : k === 'End' ? n - 1 : -1;
-      if (next < 0) return;
-      e.preventDefault();
-      show(next, true);
+  const bar = document.querySelector<HTMLElement>('.sq .bar');
+  if (bar) {
+    const segs = [...bar.querySelectorAll<HTMLButtonElement>('.seg')];
+    const panes = [...document.querySelectorAll<HTMLElement>('.sq .pane')];
+    let cur = segs.findIndex((s) => s.getAttribute('aria-selected') === 'true');
+    const show = (i: number, focus = false) => {
+      if (i === cur || i < 0 || i >= segs.length) return;
+      cur = i;
+      segs.forEach((s, j) => {
+        const on = i === j;
+        s.setAttribute('aria-selected', String(on));
+        s.tabIndex = on ? 0 : -1;
+        s.classList.toggle('is-done', j <= i);
+      });
+      panes.forEach((p, j) => { p.hidden = i !== j; });
+      if (focus) segs[i].focus();
+      segs[i].scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+    };
+    segs.forEach((s, i) => {
+      s.addEventListener('click', () => show(i));
+      s.addEventListener('keydown', (e) => {
+        const k = e.key, n = segs.length;
+        const next = k === 'ArrowRight' ? cur + 1 : k === 'ArrowLeft' ? cur - 1 : k === 'Home' ? 0 : k === 'End' ? n - 1 : -1;
+        if (next < 0 || next >= n) return;
+        e.preventDefault();
+        show(next, true);
+      });
     });
-  });
+    panes.forEach((p) => p.querySelectorAll<HTMLButtonElement>('.nb').forEach((b) => b.addEventListener('click', () => show(cur + +b.dataset.go!))));
+    // drag along the schedule with a mouse to scrub through the stages
+    let drag = false;
+    const at = (x: number) => segs.findIndex((s) => { const r = s.getBoundingClientRect(); return x >= r.left && x < r.right; });
+    bar.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') return; drag = true; bar.setPointerCapture(e.pointerId); bar.classList.add('is-drag'); });
+    bar.addEventListener('pointermove', (e) => { if (drag) show(at(e.clientX)); });
+    const end = () => { drag = false; bar.classList.remove('is-drag'); };
+    bar.addEventListener('pointerup', end);
+    bar.addEventListener('pointercancel', end);
+  }
 </script>
 
 <style>
-  .sq { padding-block: 72px 96px; overflow: hidden; }
-  .words { display: flex; width: max-content; margin-bottom: 72px; }
-  .words__run {
-    display: flex; align-items: center; flex: none; white-space: nowrap;
-    font-size: clamp(3.25rem, 1.6rem + 6.4vw, 8rem); font-weight: 500; letter-spacing: -0.045em; line-height: 1;
-    animation: run 60s linear infinite;
-  }
-  .words__run > * { display: inline-flex; align-items: center; }
-  .words__run em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -0.015em; font-size: 1.06em; color: var(--amber); }
-  .words__run > *::after {
-    content: ""; width: 0.16em; height: 0.16em; margin: 0 0.42em; border-radius: 50%; flex: none;
-    background: linear-gradient(180deg, var(--amber) 0 50%, var(--chalk) 50% 100%);
-  }
-  @keyframes run { to { transform: translateX(-100%); } }
+  .sq { padding-block: 104px 112px; overflow: hidden; }
 
-  .tool { display: grid; gap: 12px; margin-top: 56px; }
-  .tool__list, .tool__view { background: var(--ink-2); border: 1px solid var(--line-ink); border-radius: var(--r); }
-  .tool__list { padding: 18px 14px 14px; min-width: 0; }
-  .tool__h { display: flex; align-items: center; gap: 10px; padding: 0 6px 12px; }
-  .tool__n { display: inline-grid; place-items: center; width: 20px; height: 20px; margin-right: 10px; border-radius: 50%; border: 1px solid var(--line-ink); font-size: 0.6875rem; letter-spacing: 0; color: var(--on-ink); }
-  .tool__h .tool__n { margin-right: 0; }
-  .tool__tabs { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 2px; }
-  .tool__tabs::-webkit-scrollbar { display: none; }
-  .tab {
-    flex: none; scroll-snap-align: start;
-    display: flex; align-items: center; gap: 12px; text-align: left;
-    padding: 12px 14px; border-radius: 14px; cursor: pointer;
-    background: transparent; border: 1px solid var(--line-ink); color: var(--on-ink-2);
-    font-size: 0.9375rem; line-height: 1.25;
-    transition: background-color 0.3s var(--ease), color 0.3s var(--ease), border-color 0.3s var(--ease);
+  .sched { margin-top: 56px; }
+  .bar {
+    display: grid; grid-auto-flow: column; grid-auto-columns: minmax(148px, 1fr); gap: 4px;
+    overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--margin); scrollbar-width: none;
+    margin-inline: calc(-1 * var(--margin)); padding: 30px var(--margin) 4px; touch-action: pan-x;
   }
-  .tab:hover { color: var(--on-ink); border-color: rgb(239 237 232 / 0.26); }
-  .tab[aria-selected="true"] { background: var(--on-ink); color: var(--ink); border-color: var(--on-ink); }
-  .tab__n { font: 400 0.75rem/1 var(--mono); letter-spacing: 0.06em; opacity: 0.7; }
-  .tab__i {
-    margin-left: auto; font: 400 0.625rem/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase;
-    padding: 4px 7px; border-radius: 999px; border: 1px solid currentColor; opacity: 0.8;
+  .bar::-webkit-scrollbar { display: none; }
+  .bar.is-drag { cursor: ew-resize; user-select: none; }
+  .seg {
+    position: relative; display: grid; gap: 10px; align-content: start; text-align: left;
+    padding: 0 8px 14px 0; border: 0; background: none; color: var(--on-ink-2); cursor: pointer; scroll-snap-align: start;
+    transition: color 0.3s var(--ease);
   }
-  .tab[aria-selected="true"] .tab__i { color: #c4451a; opacity: 1; }
+  .seg__n { font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.02em; }
+  .seg__bar { position: relative; display: block; height: 6px; border-radius: 1px; background: rgb(239 237 232 / 0.1); overflow: hidden; }
+  .seg__bar i { position: absolute; inset: 0; background: var(--amber); transform: scaleX(0); transform-origin: 0 50%; transition: transform 0.5s var(--ease); }
+  .seg:nth-child(-n + 4) .seg__bar i { background: var(--chalk); }
+  .seg.is-done .seg__bar i { transform: none; }
+  .seg__t { font-size: 0.9375rem; font-weight: 500; line-height: 1.3; padding-right: 8px; }
+  .seg:hover { color: var(--on-ink); }
+  .seg[aria-selected="true"] { color: var(--on-ink); }
+  .seg[aria-selected="true"] .seg__n { color: var(--laser); }
+  .seg[aria-selected="true"] .seg__bar { box-shadow: 0 0 0 1px var(--on-ink); }
+  /* the inspection flag sits at the end of its stage */
+  .seg__flag {
+    position: absolute; right: -2px; top: -26px; display: inline-flex; align-items: center; gap: 6px;
+    font-size: 0.625rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--laser);
+  }
+  .seg__flag::after { content: ""; width: 2px; height: 46px; position: absolute; right: 0; top: 14px; background: var(--laser); }
 
-  .tool__foot { display: none; }
-  .prog { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; }
-  .prog i { height: 3px; border-radius: 2px; background: var(--line-ink); transition: background-color 0.5s var(--ease); }
-  .prog i.on { background: var(--amber); }
-  .tool__foot .tab__i { margin: 0 6px 0 0; opacity: 1; color: var(--laser); }
-  .tool__foot .label { text-transform: none; letter-spacing: 0.02em; line-height: 1.6; }
-
-  .tool__view { position: relative; overflow: hidden; }
+  .view { margin-top: 28px; border-radius: var(--r); background: var(--ink-2); border: 1px solid var(--line-ink); overflow: hidden; }
   .pane { display: grid; }
   .pane[hidden] { display: none; }
   .pane__img {
-    order: -1; position: relative; display: flex; justify-content: flex-end; align-items: center;
-    height: 340px; overflow: hidden;
-    background:
-      radial-gradient(55% 60% at 70% 55%, rgb(255 179 92 / 0.13), transparent 70%),
-      linear-gradient(180deg, #16181c, #101114);
+    position: relative; display: flex; justify-content: flex-end; align-items: center; height: 320px; overflow: hidden;
+    background: radial-gradient(60% 60% at 62% 55%, rgb(255 179 92 / 0.13), transparent 72%);
     border-bottom: 1px solid var(--line-ink);
   }
-  .pane__img img { height: 116%; width: auto; max-width: none; flex: none; animation: rise 0.9s var(--ease) both; }
+  .pane__img img { height: 114%; width: auto; max-width: none; flex: none; animation: rise 0.9s var(--ease) both; }
   @keyframes rise { from { opacity: 0; transform: translateY(14px) scale(0.985); } }
-  .pane__body { display: grid; gap: 12px; align-content: start; padding: 22px 22px 26px; animation: rise 0.7s var(--ease) both; }
-  .pane__t { font-size: clamp(1.75rem, 1.3rem + 1.4vw, 2.5rem); font-weight: 500; letter-spacing: -0.03em; line-height: 1.04; }
+  .pane__body { display: grid; gap: 12px; align-content: start; padding: 22px 22px 24px; animation: rise 0.7s var(--ease) both; }
+  .pane__body > .label { color: var(--laser); }
+  .pane__t { font-size: clamp(1.75rem, 1.3rem + 1.4vw, 2.5rem); font-weight: 680; letter-spacing: -0.035em; line-height: 1.04; }
   .pane__ins {
-    display: grid; gap: 6px; margin-top: 6px; padding: 14px 16px; border-radius: 14px;
-    background: rgb(255 91 36 / 0.08); border: 1px solid rgb(255 91 36 / 0.32); font-size: 0.9375rem; line-height: 1.45;
+    display: grid; gap: 6px; margin-top: 4px; padding: 14px 16px; border-radius: 10px;
+    background: rgb(255 91 36 / 0.08); border-left: 2px solid var(--laser); font-size: 0.9375rem; line-height: 1.45;
   }
   .pane__ins .label { color: var(--laser); }
+  .pane__nav { display: flex; gap: 8px; margin-top: 8px; }
+  .nb {
+    display: grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; cursor: pointer;
+    background: none; border: 1px solid var(--line-ink); color: var(--on-ink);
+    transition: background-color 0.3s var(--ease), border-color 0.3s var(--ease);
+  }
+  .nb:hover:not(:disabled) { background: rgb(239 237 232 / 0.06); border-color: rgb(239 237 232 / 0.3); }
+  .nb:disabled { opacity: 0.3; cursor: default; }
 
   @media (min-width: 1100px) {
-    .sq { padding-block: 96px 144px; }
-    .words { margin-bottom: 120px; }
-    .tool { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 16px; margin-top: 88px; }
-    .tool__list { display: flex; flex-direction: column; padding: 24px 20px 20px; }
-    .tool__tabs { flex-direction: column; overflow: visible; gap: 8px; }
-    .tab { padding: 14px 16px; font-size: 1rem; }
-    .tool__foot { display: grid; gap: 14px; margin-top: auto; padding: 28px 6px 4px; }
-    .pane { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); height: 100%; }
-    .pane__img { order: 0; height: auto; min-height: 600px; border-bottom: 0; background: radial-gradient(60% 55% at 62% 58%, rgb(255 179 92 / 0.12), transparent 72%); }
-    .pane__img img { position: absolute; right: 0; top: 50%; height: 104%; translate: 0 -50%; }
-    .pane__body { padding: 32px 8px 32px 30px; align-content: end; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .words__run { animation: none; }
+    .sq { padding-block: 144px 160px; }
+    .sched { margin-top: 88px; }
+    .bar { overflow: visible; margin-inline: 0; padding-inline: 0; grid-auto-columns: minmax(0, 1fr); }
+    .pane { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); min-height: 560px; }
+    .pane__img { height: auto; border-bottom: 0; border-right: 1px solid var(--line-ink); }
+    .pane__img img { position: absolute; right: 0; top: 50%; height: 106%; translate: 0 -50%; }
+    .pane__body { padding: 40px 40px 36px; align-content: end; }
   }
 </style>

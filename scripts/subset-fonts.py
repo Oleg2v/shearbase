@@ -58,8 +58,7 @@ if "b" in want:
     build(f"{FS}/geist-mono/files/geist-mono-latin-wght-normal.woff2", "public/fonts/b/geist-mono-500.woff2", {"wght": 500}, subset_first=True)
 
 if "c" in want:
-    # Direction C: Instrument Sans (display and text), Instrument Serif italic (accents), DM Mono (labels).
+    # Direction C: Bricolage Grotesque for everything (optical size carries display and text from one file).
     os.makedirs("public/fonts/c", exist_ok=True)
-    build(f"{FSS}/instrument-serif/files/instrument-serif-latin-400-italic.woff2", "public/fonts/c/serif-italic.woff2", None)
-    build(f"{FSS}/dm-mono/files/dm-mono-latin-400-normal.woff2", "public/fonts/c/mono.woff2", None)
-    build(f"{FS}/instrument-sans/files/instrument-sans-latin-wght-normal.woff2", "public/fonts/c/sans-var.woff2", {"wght": (400, 600)}, subset_first=True)
+    build(f"{FS}/bricolage-grotesque/files/bricolage-grotesque-latin-opsz-normal.woff2", "public/fonts/c/bricolage-var.woff2",
+          {"wght": (400, 800), "opsz": (12, 96)}, subset_first=True)

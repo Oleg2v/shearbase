@@ -1,6 +1,6 @@
 ---
 // Footer: the mark and the scope in one line, two short link columns, the legal line,
-// and the name set as large as the page allows.
+// and the page ends at grade: a strip of soil hatch under a ground line.
 import Ph from '../Ph.astro';
 import { FACTS } from '../../lib/site';
 const year = new Date().getFullYear();
@@ -50,7 +50,7 @@ const COLS = [
       <a href="#top">Back to top</a>
     </div>
   </div>
-  <div class="ft__word" aria-hidden="true"><span class="ft__w1"></span><span class="ft__w2"></span></div>
+  <div class="ft__ground" aria-hidden="true"><span class="label">Grade</span></div>
 </footer>
 
 <style>
@@ -68,24 +68,17 @@ const COLS = [
     margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--line-ink);
   }
   .ft__legal a { text-decoration: none; color: var(--on-ink); }
-  .ft__word {
-    margin: 24px 0 -0.2em; padding-inline: 8px; text-align: center; white-space: nowrap;
-    font-weight: 500; font-size: 21.5vw; line-height: 1; letter-spacing: -0.06em;
-    color: #1d2025;
+  .ft__ground {
+    position: relative; height: 64px; margin-top: 40px; border-top: 1px solid rgb(239 237 232 / 0.4);
+    background: repeating-linear-gradient(135deg, rgb(239 237 232 / 0.12) 0 1px, transparent 1px 9px);
+    mask-image: linear-gradient(180deg, #000 30%, transparent);
   }
-  /* the name is drawn from CSS content: decoration, not text */
-  .ft__w1::before { content: "Shear"; }
-  .ft__w2::before { content: "base"; }
-  .ft__w2 {
-    display: inline-block;
-    font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -0.03em; font-size: 1.04em;
-    background: var(--ember); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: 0.06em;
-  }
+  .ft__ground .label { position: absolute; left: var(--margin); top: -26px; }
   @media (min-width: 1000px) {
     .ft { padding-top: 112px; }
     .ft__grid { grid-template-columns: minmax(0, 5fr) repeat(3, minmax(0, 2fr)); gap: 48px; }
     .ft__brand { grid-column: auto; }
     .ft__legal { margin-top: 96px; }
-    .ft__word { font-size: 20.5vw; margin-top: 32px; }
+    .ft__ground { margin-top: 64px; height: 88px; }
   }
 </style>

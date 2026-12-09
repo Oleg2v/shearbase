@@ -10,7 +10,6 @@ import { PARTS, STOPS, VIEW, ROD, RODTICKS, BEAM, PITCH, py } from '../../lib/se
 const arrow = `<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>`;
 const START = 3; // first-floor walls
 const s0 = STOPS[START];
-const SCOPE = ['Footings', 'Slabs on grade', 'Raised foundations', 'Anchor bolts', 'Hold-downs', 'Sill plates', 'Wall framing', 'Shear walls', 'Floor framing', 'Roof framing', 'Roof sheathing'];
 const DRAWN = new Set(['grade', 'edge', 'vapor', 'bolt', 'wood', 'stud', 'sheath', 'gyp', 'web', 'cutline']);
 const yOf = (i: number) => (STOPS[i] as { y: number }).y;
 const beamY = (i: number) => py(yOf(i));
@@ -21,8 +20,8 @@ const pitchDeg = (-PITCH * 180) / Math.PI;
   <canvas class="hero__gl" aria-hidden="true"></canvas>
   <div class="wrap hero__grid">
     <div class="hero__copy">
-      <p class="label kicker"><span class="dot"></span>Concrete + framing · Los Angeles County</p>
-      <h1 class="display hero__h" id="hero-h">Foundations <br />&amp; framing, <br /><em>footing to ridge.</em></h1>
+      <p class="label kicker">Concrete + framing subcontractor · Los Angeles County</p>
+      <h1 class="display hero__h" id="hero-h">We pour the foundation <span class="m">and frame what stands on&nbsp;it.</span></h1>
       <p class="lede hero__lede">
         Concrete foundations and wood framing for general contractors and developers in Los Angeles County:
         from the footing trench to the roof sheathing, built by one subcontractor on one schedule.
@@ -31,12 +30,12 @@ const pitchDeg = (-PITCH * 180) / Math.PI;
         <a class="btn btn--cream" href="#bid">Request a bid <span set:html={arrow} /></a>
         <a class="btn btn--ghost" href="#sequence">See the sequence</a>
       </div>
-      <ul class="hero__facts label" role="list">
-        <li><span class="dot"></span>One subcontract, foundation + frame</li>
-        <li>CSLB <Ph v={FACTS.license} /></li>
-        <li>Bids in <Ph v={FACTS.bidTurnaround} /></li>
-        <li>GL <Ph v={FACTS.glLimits} /></li>
-      </ul>
+      <dl class="hero__facts">
+        <div><dt class="label">Subcontract</dt><dd>Foundation + frame</dd></div>
+        <div><dt class="label">CSLB</dt><dd><Ph v={FACTS.license} /></dd></div>
+        <div><dt class="label">Bids in</dt><dd><Ph v={FACTS.bidTurnaround} /></dd></div>
+        <div><dt class="label">General liability</dt><dd><Ph v={FACTS.glLimits} /></dd></div>
+      </dl>
     </div>
 
     <figure class="ins" data-k={s0.k} aria-labelledby="ins-cap">
@@ -106,15 +105,6 @@ const pitchDeg = (-PITCH * 180) / Math.PI;
         <figcaption class="ins__note label" id="ins-cap">Typical section, for illustration. The structural set governs.</figcaption>
       </div>
     </figure>
-  </div>
-
-  <div class="hero__scope" aria-label="Scope of work">
-    <div class="wrap">
-      <div class="mq">
-        <ul class="mq__run label" role="list">{SCOPE.map((s) => <li>{s}</li>)}</ul>
-        <ul class="mq__run label" role="list" aria-hidden="true">{SCOPE.map((s) => <li>{s}</li>)}</ul>
-      </div>
-    </div>
   </div>
 </section>
 
@@ -208,7 +198,7 @@ const pitchDeg = (-PITCH * 180) / Math.PI;
 <style>
   .hero {
     position: relative; isolation: isolate; overflow: hidden;
-    padding-top: calc(var(--header-h) + 36px);
+    padding-top: calc(var(--header-h) + 36px); padding-bottom: 48px;
     background:
       radial-gradient(60% 55% at 85% 38%, rgb(255 106 43 / 0.16), transparent 70%),
       radial-gradient(50% 50% at 70% 85%, rgb(91 157 255 / 0.1), transparent 70%),
@@ -218,13 +208,15 @@ const pitchDeg = (-PITCH * 180) / Math.PI;
   .hero__gl.is-on { opacity: 1; }
   .hero__grid { display: grid; gap: 48px; }
   .hero__copy { display: grid; gap: 24px; align-content: start; }
-  .hero__h { margin-top: 4px; }
-  .hero__h em { display: inline-block; padding-right: 0.06em; }
+  .hero__h { margin-top: 4px; font-size: clamp(2.75rem, 1.05rem + 4.6vw, 5.5rem); }
   .hero__lede { color: var(--on-ink-2); max-width: 33em; }
   .hero__cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
-  .hero__facts { display: flex; flex-wrap: wrap; gap: 10px 22px; letter-spacing: 0.06em; text-transform: none; font-size: 0.75rem; }
-  .hero__facts li { display: inline-flex; align-items: center; gap: 8px; }
-  .hero__facts .ph { font-size: 0.6875rem; }
+  .hero__facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 8px; border-top: 1px solid var(--line-ink); }
+  .hero__facts div { display: grid; gap: 6px; align-content: start; padding: 14px 14px 0 0; }
+  .hero__facts dt { font-size: 0.6875rem; }
+  .hero__facts dd { font-size: 0.9375rem; font-weight: 500; }
+  .hero__facts .ph { font-size: 0.75rem; }
+  @media (min-width: 720px) { .hero__facts { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
   /* ——— Instrument ——— */
   .ins {
@@ -241,7 +233,7 @@ const pitchDeg = (-PITCH * 180) / Math.PI;
 
   .rod rect { fill: rgb(239 237 232 / 0.04); stroke: rgb(239 237 232 / 0.35); stroke-width: 0.8; }
   .rod line { stroke: rgb(239 237 232 / 0.45); stroke-width: 0.8; }
-  .rod text { fill: var(--on-ink-2); font: 400 9px var(--mono); text-anchor: end; }
+  .rod text { fill: var(--on-ink-2); font: 600 8.5px var(--sans); text-anchor: end; font-variant-numeric: tabular-nums; }
 
   .p { transition: fill 0.5s var(--ease), stroke 0.5s var(--ease), opacity 0.5s var(--ease); }
   .soil { fill: url(#h-soil); }
@@ -294,12 +286,12 @@ const pitchDeg = (-PITCH * 180) / Math.PI;
   .ro__tag { color: var(--laser); }
   .ro__v {
     display: flex; align-items: baseline; flex-wrap: nowrap;
-    font-weight: 400; font-size: clamp(2.25rem, 1.5rem + 2.4vw, 3.5rem); line-height: 1; letter-spacing: -0.045em;
+    font-weight: 600; font-size: clamp(2.25rem, 1.5rem + 2.4vw, 3.5rem); line-height: 1; letter-spacing: -0.04em;
     font-variant-numeric: tabular-nums; white-space: nowrap;
   }
   /* lettered like a drawing: 8'-1 1/8" with the marks small and high, the fraction stacked on a slash */
-  .ro__s { font-family: var(--mono); font-size: 0.4em; letter-spacing: 0; color: var(--on-ink-2); align-self: center; margin-right: 0.18em; }
-  .ro__u { font-family: var(--mono); font-size: 0.4em; letter-spacing: 0; color: var(--on-ink-2); align-self: flex-start; margin: 0.16em 0.04em 0 0.06em; }
+  .ro__s { font-weight: 500; font-size: 0.4em; letter-spacing: 0; color: var(--on-ink-2); align-self: center; margin-right: 0.18em; }
+  .ro__u { font-weight: 500; font-size: 0.42em; letter-spacing: 0; color: var(--on-ink-2); align-self: flex-start; margin: 0.16em 0.04em 0 0.06em; }
   .ro__d { font-size: 0.5em; color: var(--on-ink-2); align-self: center; margin: 0 0.1em; letter-spacing: 0; }
   .ro__f { display: inline-block; font-size: 0.42em; letter-spacing: 0; margin-left: 0.14em; white-space: nowrap; }
   .ro__f :global(sup), .ro__f :global(sub) { font-size: 1em; line-height: 0; position: relative; vertical-align: baseline; }
@@ -310,37 +302,27 @@ const pitchDeg = (-PITCH * 180) / Math.PI;
 
   .ins__stops { display: grid; gap: 2px; }
   .stop {
-    display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
-    padding: 7px 10px; border: 0; border-radius: 999px; background: none; cursor: pointer;
-    font: 400 0.75rem/1.25 var(--mono); letter-spacing: 0.06em; color: var(--on-ink-2);
+    position: relative; display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+    padding: 7px 10px 7px 14px; border: 0; border-radius: 0 6px 6px 0; background: none; cursor: pointer;
+    font: 500 0.8125rem/1.25 var(--sans); color: var(--on-ink-2);
     transition: background-color 0.35s var(--ease), color 0.35s var(--ease);
   }
+  .stop::before { content: ""; position: absolute; left: 0; top: 4px; bottom: 4px; width: 2px; background: var(--line-ink); transition: background-color 0.35s var(--ease); }
   .stop:hover { color: var(--on-ink); }
-  .stop.is-on { background: var(--on-ink); color: var(--ink); }
+  .stop.is-on { background: rgb(255 91 36 / 0.1); color: var(--on-ink); }
+  .stop.is-on::before { background: var(--laser); }
   .stop__t { width: 7px; height: 7px; border-radius: 50%; flex: none; }
   .stop__t.is-c { background: var(--chalk); }
   .stop__t.is-f { background: var(--amber); }
-  .ins__note { font-size: 0.625rem; letter-spacing: 0.08em; text-transform: none; opacity: 0.8; }
-
-  /* ——— Scope marquee ——— */
-  .hero__scope { margin-top: 56px; border-top: 1px solid var(--line-ink); }
-  .mq { display: flex; overflow: hidden; padding-block: 18px; mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
-  .mq__run { display: flex; flex: none; gap: 0; animation: mq 48s linear infinite; }
-  .mq__run li { display: inline-flex; align-items: center; white-space: nowrap; color: var(--on-ink-2); }
-  .mq__run li::after { content: ""; width: 5px; height: 5px; margin: 0 22px; border-radius: 50%; background: linear-gradient(180deg, var(--amber) 0 50%, var(--chalk) 50% 100%); }
-  @keyframes mq { to { transform: translateX(-100%); } }
+  .ins__note { font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.01em; text-transform: none; opacity: 0.8; }
 
   @media (min-width: 720px) {
     .ins { max-width: 620px; }
   }
   @media (min-width: 1100px) {
-    .hero { min-height: max(100svh, 760px); display: flex; flex-direction: column; padding-top: calc(var(--header-h) + 40px); }
+    .hero { min-height: max(100svh, 760px); display: flex; flex-direction: column; padding-top: calc(var(--header-h) + 40px); padding-bottom: 56px; }
     .hero__grid { flex: 1; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: 56px; align-items: center; }
     .hero__copy { gap: 28px; }
     .ins { max-width: none; padding: 22px 18px 18px; }
-    .hero__scope { margin-top: 40px; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .mq__run { animation: none; }
   }
 </style>

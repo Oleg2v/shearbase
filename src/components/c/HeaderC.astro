@@ -47,7 +47,7 @@ const arrow = `<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true
   let solid = false;
   const onScroll = () => { const s = scrollY > 24; if (s !== solid) { solid = s; s ? delete hd.dataset.top : (hd.dataset.top = ''); } };
   addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
+  requestAnimationFrame(onScroll);
   menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => menu.removeAttribute('open')));
   addEventListener('keydown', (e) => { if (e.key === 'Escape') menu.removeAttribute('open'); });
 </script>
@@ -67,22 +67,24 @@ const arrow = `<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true
   .hd__mark { flex: none; }
   .hd__name { display: grid; font-weight: 600; font-size: 1.0625rem; line-height: 1.05; letter-spacing: -0.02em; }
   .hd__name small {
-    font: 400 0.625rem/1.3 var(--mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--on-ink-2); margin-top: 3px;
+    font: 600 0.625rem/1.3 var(--sans); letter-spacing: 0.1em; text-transform: uppercase; color: var(--on-ink-2); margin-top: 3px;
   }
   .hd__nav, .hd__tel, .hd__cta { display: none; }
   .hd__nav ul { display: flex; gap: 4px; }
   .hd__nav a {
-    display: block; padding: 10px 14px; border-radius: 999px; text-decoration: none;
+    position: relative; display: block; padding: 10px 14px; text-decoration: none;
     font-size: 0.9375rem; font-weight: 500; color: var(--on-ink-2);
-    transition: color 0.25s var(--ease), background-color 0.25s var(--ease);
+    transition: color 0.25s var(--ease);
   }
-  .hd__nav a:hover { color: var(--on-ink); background: rgb(239 237 232 / 0.06); }
+  .hd__nav a::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: 4px; height: 2px; background: var(--laser); transform: scaleX(0); transform-origin: 0 50%; transition: transform 0.4s var(--ease); }
+  .hd__nav a:hover { color: var(--on-ink); }
+  .hd__nav a:hover::after { transform: none; }
   .hd__tel { color: var(--on-ink-2); }
   .hd__cta { min-height: 42px; padding: 0 18px; font-size: 0.9375rem; }
 
   .hd__menu summary {
     list-style: none; cursor: pointer; display: grid; place-items: center;
-    width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line-ink);
+    width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--line-ink);
     position: relative; z-index: 2;
   }
   .hd__menu summary::-webkit-details-marker { display: none; }
@@ -99,7 +101,7 @@ const arrow = `<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true
   .hd__sheet ol { display: grid; }
   .hd__sheet ol a {
     display: flex; align-items: baseline; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line-ink);
-    font-size: clamp(2rem, 9vw, 3rem); font-weight: 500; letter-spacing: -0.03em; line-height: 1.1; text-decoration: none;
+    font-size: clamp(2rem, 9vw, 3rem); font-weight: 650; letter-spacing: -0.035em; line-height: 1.1; text-decoration: none;
   }
   .hd__sheet-foot { display: grid; gap: 18px; justify-items: start; }
   :global(html:has(.hd__menu[open])) { overflow: hidden; }
